@@ -469,6 +469,286 @@
         0%, 100% { box-shadow: 0 0 0 2px oklch(62% 0.22 25 / 0.2); }
         50%       { box-shadow: 0 0 0 4px oklch(62% 0.22 25 / 0.0); }
       }
+
+      /* ── Blocked Panel (slide-over drawer) ───────────────────────────── */
+      .${NS}-panel-overlay {
+        position: fixed;
+        inset: 0;
+        background: oklch(0% 0 0 / 0.35);
+        z-index: 1200;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        backdrop-filter: blur(2px);
+      }
+      .${NS}-panel-overlay.open { opacity: 1; }
+
+      .${NS}-panel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 420px;
+        max-width: 96vw;
+        background: var(--bg-surface, #1a1a2e);
+        border-left: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        z-index: 1201;
+        display: flex;
+        flex-direction: column;
+        transform: translateX(100%);
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: -8px 0 32px oklch(0% 0 0 / 0.4);
+      }
+      .${NS}-panel.open { transform: translateX(0); }
+
+      .${NS}-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 20px 16px;
+        border-bottom: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        flex-shrink: 0;
+      }
+      .${NS}-panel-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary, #e8e8e8);
+        letter-spacing: -0.01em;
+      }
+      .${NS}-panel-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        border-radius: 10px;
+        background: oklch(62% 0.22 25);
+        color: white;
+        font-size: 11px;
+        font-weight: 700;
+        font-family: var(--dep-font-mono);
+      }
+      .${NS}-panel-close {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--text-tertiary, #666);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.1s ease, color 0.1s ease;
+      }
+      .${NS}-panel-close:hover {
+        background: var(--bg-hover, rgba(255,255,255,0.06));
+        color: var(--text-primary, #e8e8e8);
+      }
+
+      .${NS}-panel-filter {
+        display: flex;
+        gap: 6px;
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.04));
+        flex-shrink: 0;
+        flex-wrap: wrap;
+      }
+      .${NS}-filter-btn {
+        padding: 4px 10px;
+        border-radius: 20px;
+        border: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        background: transparent;
+        color: var(--text-secondary, #aaa);
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.1s ease;
+        font-family: var(--dep-font-mono);
+      }
+      .${NS}-filter-btn:hover {
+        background: var(--bg-hover, rgba(255,255,255,0.06));
+        color: var(--text-primary, #e8e8e8);
+      }
+      .${NS}-filter-btn.active {
+        background: oklch(62% 0.22 25 / 0.15);
+        border-color: oklch(62% 0.22 25 / 0.4);
+        color: oklch(72% 0.18 25);
+      }
+
+      .${NS}-panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 0;
+      }
+      .${NS}-panel-body::-webkit-scrollbar { width: 4px; }
+      .${NS}-panel-body::-webkit-scrollbar-thumb { background: var(--border-default, rgba(255,255,255,0.1)); border-radius: 2px; }
+
+      .${NS}-panel-section-label {
+        padding: 4px 20px 8px;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-tertiary, #555);
+        font-family: var(--dep-font-mono);
+      }
+
+      .${NS}-blocked-item {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,0.04));
+        cursor: pointer;
+        transition: background 0.1s ease;
+        position: relative;
+      }
+      .${NS}-blocked-item:hover { background: var(--bg-hover, rgba(255,255,255,0.03)); }
+      .${NS}-blocked-item:last-child { border-bottom: none; }
+
+      .${NS}-bi-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .${NS}-bi-left { display: flex; align-items: flex-start; gap: 8px; flex: 1; min-width: 0; }
+      .${NS}-bi-id {
+        font-family: var(--dep-font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: oklch(62% 0.22 25 / 0.12);
+        color: oklch(72% 0.18 25);
+        border: 1px solid oklch(62% 0.22 25 / 0.25);
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .${NS}-bi-title {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-primary, #e8e8e8);
+        line-height: 1.4;
+      }
+      .${NS}-bi-status {
+        font-size: 10px;
+        font-weight: 500;
+        padding: 2px 7px;
+        border-radius: 4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .${NS}-bi-status-inprogress {
+        background: oklch(62% 0.18 280 / 0.12);
+        color: oklch(72% 0.16 280);
+        border: 1px solid oklch(62% 0.18 280 / 0.25);
+      }
+      .${NS}-bi-status-blocked {
+        background: oklch(62% 0.22 25 / 0.12);
+        color: oklch(72% 0.18 25);
+        border: 1px solid oklch(62% 0.22 25 / 0.25);
+      }
+      .${NS}-bi-status-notstarted {
+        background: var(--border-subtle, rgba(255,255,255,0.04));
+        color: var(--text-tertiary, #666);
+        border: 1px solid var(--border-default, rgba(255,255,255,0.08));
+      }
+      .${NS}-bi-blockers {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+      .${NS}-bi-blocker-label {
+        font-size: 10px;
+        color: var(--text-tertiary, #666);
+        font-family: var(--dep-font-mono);
+      }
+      .${NS}-bi-blocker-id {
+        font-size: 10px;
+        font-family: var(--dep-font-mono);
+        font-weight: 600;
+        padding: 1px 5px;
+        border-radius: 3px;
+        background: oklch(72% 0.16 88 / 0.1);
+        color: var(--status-high, oklch(68% 0.18 45));
+        border: 1px solid oklch(72% 0.16 88 / 0.2);
+      }
+      .${NS}-bi-late {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: oklch(72% 0.18 25);
+        background: oklch(62% 0.22 25 / 0.1);
+        padding: 1px 5px;
+        border-radius: 3px;
+        border: 1px solid oklch(62% 0.22 25 / 0.2);
+      }
+
+      .${NS}-bi-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .${NS}-bi-btn {
+        padding: 4px 10px;
+        border-radius: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.1s ease;
+        border: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        background: transparent;
+        color: var(--text-secondary, #aaa);
+      }
+      .${NS}-bi-btn:hover {
+        background: var(--bg-hover, rgba(255,255,255,0.06));
+        color: var(--text-primary, #e8e8e8);
+      }
+      .${NS}-bi-btn-resolve {
+        border-color: oklch(62% 0.22 160 / 0.3);
+        color: oklch(68% 0.18 160);
+        background: oklch(62% 0.22 160 / 0.07);
+      }
+      .${NS}-bi-btn-resolve:hover {
+        background: oklch(62% 0.22 160 / 0.15);
+        border-color: oklch(62% 0.22 160 / 0.5);
+      }
+
+      .${NS}-panel-footer {
+        padding: 12px 20px;
+        border-top: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .${NS}-panel-footer-text {
+        font-size: 11px;
+        color: var(--text-tertiary, #555);
+        font-family: var(--dep-font-mono);
+      }
+      .${NS}-panel-footer-action {
+        padding: 5px 12px;
+        border-radius: 6px;
+        font-size: 11.5px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid var(--border-default, rgba(255,255,255,0.08));
+        background: transparent;
+        color: var(--text-secondary, #aaa);
+        transition: all 0.1s ease;
+      }
+      .${NS}-panel-footer-action:hover {
+        background: var(--bg-hover, rgba(255,255,255,0.06));
+        color: var(--text-primary, #e8e8e8);
+      }
     `;
 
     const style = document.createElement('style');
@@ -924,6 +1204,182 @@
     sidebar.appendChild(section);
   }
 
+  // ─── Blocked Panel (slide-over drawer) ──────────────────────────────────────
+
+  function getBlockedWoList() {
+    return Object.entries(DEPENDENCIES)
+      .filter(([, d]) => d.blockedBy.length > 0)
+      .map(([woId, d]) => ({
+        woId,
+        blockedBy: d.blockedBy,
+        meta: WO_META[woId] || { title: woId, status: 'Unknown', late: false },
+      }));
+  }
+
+  function statusClass(status) {
+    if (status === 'In Progress') return `${NS}-bi-status-inprogress`;
+    if (status === 'Blocked')     return `${NS}-bi-status-blocked`;
+    return `${NS}-bi-status-notstarted`;
+  }
+
+  function buildBlockedItemHTML(item) {
+    const blockersHTML = item.blockedBy
+      .map(b => `<span class="${NS}-bi-blocker-id">${b}</span>`)
+      .join('');
+    const lateTag = item.meta.late
+      ? `<span class="${NS}-bi-late">LATE</span>`
+      : '';
+    return `
+      <div class="${NS}-blocked-item" data-wo="${item.woId}">
+        <div class="${NS}-bi-top">
+          <div class="${NS}-bi-left">
+            <span class="${NS}-bi-id">${item.woId}</span>
+            <span class="${NS}-bi-title">${item.meta.title}</span>
+          </div>
+          <span class="${NS}-bi-status ${statusClass(item.meta.status)}">${item.meta.status}</span>
+        </div>
+        <div class="${NS}-bi-blockers">
+          <span class="${NS}-bi-blocker-label">Blocked by:</span>
+          ${blockersHTML}
+          ${lateTag}
+        </div>
+        <div class="${NS}-bi-actions">
+          <button class="${NS}-bi-btn ${NS}-bi-btn-resolve" data-action="resolve" data-wo="${item.woId}">Mark Resolved</button>
+          <button class="${NS}-bi-btn" data-action="view" data-wo="${item.woId}">View Details</button>
+        </div>
+      </div>`;
+  }
+
+  function openBlockedPanel() {
+    // Remove existing panel if any
+    const existing = document.getElementById(`${NS}-panel-wrap`);
+    if (existing) { closeBlockedPanel(); return; }
+
+    const items = getBlockedWoList();
+    const total = items.length;
+
+    const wrap = document.createElement('div');
+    wrap.id = `${NS}-panel-wrap`;
+    wrap.innerHTML = `
+      <div class="${NS}-panel-overlay" id="${NS}-overlay"></div>
+      <div class="${NS}-panel" id="${NS}-panel">
+        <div class="${NS}-panel-header">
+          <div class="${NS}-panel-title">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <rect x="1" y="5" width="5" height="9" rx="1" stroke="oklch(72% 0.18 25)" stroke-width="1.3"/>
+              <rect x="9" y="1" width="5" height="13" rx="1" stroke="oklch(72% 0.18 25)" stroke-width="1.3"/>
+              <line x1="6" y1="9" x2="9" y2="9" stroke="oklch(72% 0.18 25)" stroke-width="1.3"/>
+            </svg>
+            Blocked Work Orders
+            <span class="${NS}-panel-badge">${total}</span>
+          </div>
+          <button class="${NS}-panel-close" id="${NS}-panel-close" aria-label="Close">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </div>
+        <div class="${NS}-panel-filter">
+          <button class="${NS}-filter-btn active" data-filter="all">All (${total})</button>
+          <button class="${NS}-filter-btn" data-filter="late">Late (${items.filter(i => i.meta.late).length})</button>
+          <button class="${NS}-filter-btn" data-filter="inprogress">In Progress (${items.filter(i => i.meta.status === 'In Progress').length})</button>
+        </div>
+        <div class="${NS}-panel-body" id="${NS}-panel-body">
+          <div class="${NS}-panel-section-label">Requires attention</div>
+          ${items.map(buildBlockedItemHTML).join('')}
+        </div>
+        <div class="${NS}-panel-footer">
+          <span class="${NS}-panel-footer-text">${total} work orders blocked · Updated just now</span>
+          <button class="${NS}-panel-footer-action" id="${NS}-export-btn">Export list</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    // Animate in (next frame)
+    requestAnimationFrame(() => {
+      wrap.querySelector(`#${NS}-overlay`).classList.add('open');
+      wrap.querySelector(`#${NS}-panel`).classList.add('open');
+    });
+
+    // Close handlers
+    function closePanel() { closeBlockedPanel(); }
+    wrap.querySelector(`#${NS}-overlay`).addEventListener('click', closePanel);
+    wrap.querySelector(`#${NS}-panel-close`).addEventListener('click', closePanel);
+
+    // Filter buttons
+    wrap.querySelectorAll(`.${NS}-filter-btn`).forEach(btn => {
+      btn.addEventListener('click', () => {
+        wrap.querySelectorAll(`.${NS}-filter-btn`).forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        const allItems = wrap.querySelectorAll(`.${NS}-blocked-item`);
+        allItems.forEach(item => {
+          const wo = item.dataset.wo;
+          const meta = (WO_META[wo] || {});
+          let show = true;
+          if (filter === 'late')       show = meta.late === true;
+          if (filter === 'inprogress') show = meta.status === 'In Progress';
+          item.style.display = show ? '' : 'none';
+        });
+      });
+    });
+
+    // Item action buttons
+    wrap.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const action = btn.dataset.action;
+      const wo = btn.dataset.wo;
+      if (action === 'view') {
+        closePanel();
+        if (typeof window.AramcoFlow?.openTaskModal === 'function') {
+          window.AramcoFlow.openTaskModal(wo);
+        } else if (typeof window.AramcoFlow?.showToast === 'function') {
+          window.AramcoFlow.showToast(`Opening ${wo}…`, 'info');
+        }
+      } else if (action === 'resolve') {
+        const row = btn.closest(`.${NS}-blocked-item`);
+        row.style.opacity = '0.4';
+        row.style.pointerEvents = 'none';
+        btn.textContent = 'Resolved ✓';
+        if (typeof window.AramcoFlow?.showToast === 'function') {
+          window.AramcoFlow.showToast(`${wo} marked as resolved`, 'success');
+        }
+      }
+    });
+
+    // Export button
+    wrap.querySelector(`#${NS}-export-btn`).addEventListener('click', () => {
+      const rows = [['WO ID', 'Title', 'Status', 'Blocked By', 'Late']];
+      items.forEach(i => rows.push([i.woId, i.meta.title, i.meta.status, i.blockedBy.join('; '), i.meta.late ? 'Yes' : 'No']));
+      const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'blocked-work-orders.csv'; a.click();
+      URL.revokeObjectURL(url);
+      if (typeof window.AramcoFlow?.showToast === 'function') {
+        window.AramcoFlow.showToast('Blocked WOs exported as CSV', 'success');
+      }
+    });
+
+    // ESC key
+    document.addEventListener('keydown', function escHandler(e) {
+      if (e.key === 'Escape') { closePanel(); document.removeEventListener('keydown', escHandler); }
+    });
+  }
+
+  function closeBlockedPanel() {
+    const wrap = document.getElementById(`${NS}-panel-wrap`);
+    if (!wrap) return;
+    const overlay = wrap.querySelector(`#${NS}-overlay`);
+    const panel = wrap.querySelector(`#${NS}-panel`);
+    if (overlay) overlay.classList.remove('open');
+    if (panel) panel.classList.remove('open');
+    setTimeout(() => wrap.remove(), 250);
+  }
+
   // ─── Blocked Counter in Topbar ───────────────────────────────────────────────
 
   function injectBlockedCounter() {
@@ -938,17 +1394,13 @@
     const chip = document.createElement('div');
     chip.className = `${NS}-blocked-counter`;
     chip.id = `${NS}-blocked-counter`;
-    chip.title = `${count} work orders are currently blocked`;
+    chip.title = `${count} work orders are currently blocked — click to review`;
     chip.innerHTML = `
       <span class="${NS}-blocked-counter-dot"></span>
       <span>${count} Blocked</span>
     `;
 
-    chip.addEventListener('click', () => {
-      if (typeof showToast === 'function') {
-        showToast(`${count} work orders are blocked. Filter coming soon.`, 'warning');
-      }
-    });
+    chip.addEventListener('click', () => openBlockedPanel());
 
     // Insert before the first child (notification bell)
     topbarRight.insertBefore(chip, topbarRight.firstChild);
