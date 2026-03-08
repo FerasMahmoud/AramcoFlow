@@ -276,13 +276,13 @@
 
     </nav>
 
-    <div class="sidebar-user">
+    <button class="sidebar-user" id="sidebar-user-btn" aria-label="Open user menu">
       <span class="avatar" style="background: oklch(55% 0.18 195)">FA</span>
       <div class="sidebar-user-info">
         <div class="sidebar-user-name">Feras Al-Amoudi</div>
         <div class="sidebar-user-role">Super Admin</div>
       </div>
-    </div>
+    </button>
   </aside>
 
   <!-- MAIN CONTENT -->
@@ -1811,6 +1811,239 @@
       </div>
     </div>
 
+
+    <!-- ======= PROFILE VIEW ======= -->
+    <div id="view-profile" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Account</div>
+          <h1 class="view-title">My Profile</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-ghost btn-sm" id="profile-edit-btn">Edit Profile</button>
+        </div>
+      </div>
+
+      <div style="overflow-y:auto;flex:1;padding:0 32px 32px">
+        <div class="profile-layout">
+
+          <!-- Left sidebar card -->
+          <div class="profile-card">
+            <div class="profile-avatar-wrap">
+              <div class="profile-avatar-lg profile-avatar-upload" title="Change photo">
+                FA
+                <div class="profile-avatar-overlay">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </div>
+              </div>
+              <div class="profile-name" id="profile-display-name">Feras Al-Amoudi</div>
+              <span class="profile-role-badge">Super Admin</span>
+            </div>
+            <div class="profile-info-list">
+              <div class="profile-info-item">
+                <div class="profile-info-label">Department</div>
+                <div class="profile-info-value" id="profile-display-dept">IT Operations</div>
+              </div>
+              <div class="profile-info-item">
+                <div class="profile-info-label">Employee ID</div>
+                <div class="profile-info-value"><code style="font-family:var(--font-mono);font-size:12px">1034521</code></div>
+              </div>
+              <div class="profile-info-item">
+                <div class="profile-info-label">Member Since</div>
+                <div class="profile-info-value">January 2023</div>
+              </div>
+              <div class="profile-info-item">
+                <div class="profile-info-label">Email</div>
+                <div class="profile-info-value" id="profile-display-email">f.alamoudi@aramco.com</div>
+              </div>
+              <div class="profile-info-item">
+                <div class="profile-info-label">Phone</div>
+                <div class="profile-info-value" id="profile-display-phone">+966 55 123 4567</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right main card -->
+          <div class="profile-card">
+            <div class="profile-tabs">
+              <button class="profile-tab active" data-profile-tab="overview">Overview</button>
+              <button class="profile-tab" data-profile-tab="preferences">Preferences</button>
+              <button class="profile-tab" data-profile-tab="security">Security</button>
+            </div>
+
+            <!-- Overview Panel -->
+            <div class="profile-panel active" id="profile-panel-overview">
+              <div class="profile-stats-row">
+                <div class="profile-stat">
+                  <div class="profile-stat-val" data-count="89">0</div>
+                  <div class="profile-stat-label">Tasks Completed</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="profile-stat-val" data-count="12">0</div>
+                  <div class="profile-stat-label">Open Tasks</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="profile-stat-val" data-count="5">0</div>
+                  <div class="profile-stat-label">In Progress</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="profile-stat-val" data-count="2" style="color:var(--status-critical)">0</div>
+                  <div class="profile-stat-label">Overdue</div>
+                </div>
+              </div>
+              <div class="profile-section-title">Recent Activity</div>
+              <div class="profile-activity-list">
+                <div class="profile-activity-item">
+                  <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195);flex-shrink:0">FA</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--text-primary)">Moved <strong>Pipeline Inspection Q1</strong> to <em>In Review</em></div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">2 min ago · Operations Board</div>
+                  </div>
+                </div>
+                <div class="profile-activity-item">
+                  <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195);flex-shrink:0">FA</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--text-primary)">Created project <strong>Q2 Infrastructure Roadmap</strong></div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">Yesterday · Projects</div>
+                  </div>
+                </div>
+                <div class="profile-activity-item">
+                  <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195);flex-shrink:0">FA</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--text-primary)">Closed sprint <strong>Campaign 3</strong></div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">2 days ago · Campaigns</div>
+                  </div>
+                </div>
+                <div class="profile-activity-item">
+                  <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195);flex-shrink:0">FA</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--text-primary)">Invited <strong>Layla Hassan</strong> to Upstream Operations</div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">3 days ago · Admin</div>
+                  </div>
+                </div>
+                <div class="profile-activity-item">
+                  <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195);flex-shrink:0">FA</span>
+                  <div>
+                    <div style="font-size:13px;color:var(--text-primary)">Updated <strong>Emergency Response Protocol v3</strong> wiki</div>
+                    <div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">1 week ago · SOPs</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Preferences Panel -->
+            <div class="profile-panel" id="profile-panel-preferences">
+              <div class="profile-section-title">Appearance</div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Dark Mode</div>
+                  <div class="profile-pref-desc">Toggle between light and dark interface</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="pref-dark-mode" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Language</div>
+                  <div class="profile-pref-desc">Interface display language</div>
+                </div>
+                <select class="settings-select">
+                  <option>English</option>
+                  <option>العربية</option>
+                </select>
+              </div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Date Format</div>
+                </div>
+                <select class="settings-select">
+                  <option>DD/MM/YYYY</option>
+                  <option>MM/DD/YYYY</option>
+                  <option>YYYY-MM-DD</option>
+                </select>
+              </div>
+              <div class="profile-section-title" style="margin-top:24px">Notifications</div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Email Notifications</div>
+                  <div class="profile-pref-desc">Receive updates via email</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="pref-email-notif" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Weekly Digest</div>
+                  <div class="profile-pref-desc">Summary of your week every Sunday</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="pref-weekly-digest" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+              <div class="profile-pref-row">
+                <div>
+                  <div class="profile-pref-label">Critical Alerts</div>
+                  <div class="profile-pref-desc">Instant alerts for overdue critical tasks</div>
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="pref-critical-alerts" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Security Panel -->
+            <div class="profile-panel" id="profile-panel-security">
+              <div class="profile-section-title">Change Password</div>
+              <form id="profile-password-form" style="max-width:400px">
+                <div class="profile-field-row">
+                  <label class="profile-field-label">Current Password</label>
+                  <input type="password" class="profile-input" id="pw-current" placeholder="••••••••">
+                </div>
+                <div class="profile-field-row">
+                  <label class="profile-field-label">New Password</label>
+                  <input type="password" class="profile-input" id="pw-new" placeholder="Min. 8 characters">
+                </div>
+                <div class="profile-field-row">
+                  <label class="profile-field-label">Confirm New Password</label>
+                  <input type="password" class="profile-input" id="pw-confirm" placeholder="Repeat new password">
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Password</button>
+              </form>
+              <div class="profile-section-title" style="margin-top:28px">Active Sessions</div>
+              <div class="profile-session-item">
+                <div class="profile-session-info">
+                  <div class="profile-session-device">Chrome on Windows 11</div>
+                  <div class="profile-session-meta">Jeddah, Saudi Arabia · Active now</div>
+                </div>
+                <span class="profile-session-current">Current</span>
+              </div>
+              <div class="profile-session-item">
+                <div class="profile-session-info">
+                  <div class="profile-session-device">Safari on iPhone 15</div>
+                  <div class="profile-session-meta">Jeddah, Saudi Arabia · 2 hours ago</div>
+                </div>
+                <button class="btn btn-ghost btn-xs profile-revoke-btn">Revoke</button>
+              </div>
+              <div class="profile-session-item">
+                <div class="profile-session-info">
+                  <div class="profile-session-device">Chrome on MacBook</div>
+                  <div class="profile-session-meta">Riyadh, Saudi Arabia · Yesterday</div>
+                </div>
+                <button class="btn btn-ghost btn-xs profile-revoke-btn">Revoke</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
 </div>
@@ -2310,10 +2543,36 @@
 <script src="js/app.js"></script>
 <script src="js/feature-admin.js"></script>
 <script src="js/feature-health-scores.js"></script>
+<!-- User profile dropdown -->
+<div id="user-menu-dropdown" class="user-menu-dropdown hidden" role="menu">
+  <div class="user-menu-header">
+    <span class="avatar" style="background: oklch(55% 0.18 195); width:40px; height:40px; font-size:14px; font-weight:700; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; flex-shrink:0;">FA</span>
+    <div>
+      <div class="user-menu-name">Feras Al-Amoudi</div>
+      <div class="user-menu-email">f.alawoudi@aramco.com</div>
+    </div>
+  </div>
+  <div class="user-menu-divider"></div>
+  <button class="user-menu-item" data-action="profile">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="8" cy="5.5" r="2.5"/><path d="M2.5 14c0-3.038 2.462-5.5 5.5-5.5s5.5 2.462 5.5 5.5"/></svg>
+    My Profile
+  </button>
+  <button class="user-menu-item" data-action="admin">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+    Admin Panel
+  </button>
+  <div class="user-menu-divider"></div>
+  <button class="user-menu-item user-menu-item--danger" data-action="signout">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l3-3-3-3M13 8H6"/></svg>
+    Sign Out
+  </button>
+</div>
+
 <script src="js/feature-ai-assistant.js"></script>
 <script src="js/feature-activity-feed.js"></script>
 <script src="js/feature-predictions.js"></script>
 <script src="js/feature-dependencies.js"></script>
 <script src="js/feature-leave-calendar.js"></script>
+<script src="js/feature-profile.js"></script>
 </body>
 </html>

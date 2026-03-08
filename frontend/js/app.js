@@ -33,6 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   bindFilterChips();
   bindSpotlightCards();
   bindChecklistInteractions();
+  bindUserMenu();
 });
 
 // ─── LOGIN ────────────────────────────────────────────────────
@@ -93,6 +94,7 @@ function showView(viewId) {
     calendar: 'Upstream Operations / Calendar',
     wiki: 'SOPs / Emergency Response Protocol',
     admin: 'Admin Panel / Users',
+    profile: 'Account / My Profile',
   };
   const bc = $('#breadcrumb');
   if (bc) {
@@ -1134,6 +1136,104 @@ function openNewCampaignModal() {
         inner.style.opacity = '';
         inner.style.transform = '';
       });
+    }
+  });
+}
+
+// ─── USER PROFILE DROPDOWN ────────────────────────────────────
+function bindUserMenu() {
+  const dropdown = $('#user-menu-dropdown');
+  if (!dropdown) return;
+
+  function openMenu(anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    dropdown.classList.remove('hidden');
+
+    // Position: above the anchor if near bottom, below if near top
+    const menuH = 230;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const spaceAbove = rect.top;
+
+    let top, left;
+    left = rect.left;
+
+    if (spaceBelow < menuH && spaceAbove > menuH) {
+      // Open upward
+      top = rect.top - menuH - 6;
+      dropdown.style.transformOrigin = 'bottom left';
+    } else {
+      // Open downward
+      top = rect.bottom + 6;
+      dropdown.style.transformOrigin = 'top left';
+    }
+
+    // Keep within viewport horizontally
+    const menuW = 232;
+    if (left + menuW > window.innerWidth - 8) {
+      left = rect.right - menuW;
+    }
+
+    dropdown.style.top = top + 'px';
+    dropdown.style.left = left + 'px';
+
+    // Animate in
+    dropdown.classList.add('entering');
+    requestAnimationFrame(() => {
+      dropdown.style.opacity = '1';
+      dropdown.style.transform = 'scale(1) translateY(0)';
+      dropdown.classList.remove('entering');
+    });
+  }
+
+  function closeMenu() {
+    dropdown.classList.add('hidden');
+    dropdown.style.opacity = '';
+    dropdown.style.transform = '';
+  }
+
+  // Both FA buttons trigger the same menu
+  const topBtn = $('#user-menu-btn');
+  const sideBtn = $('#sidebar-user-btn');
+  [topBtn, sideBtn].forEach(btn => {
+    if (!btn) return;
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!dropdown.classList.contains('hidden')) {
+        closeMenu();
+      } else {
+        openMenu(btn);
+      }
+    });
+  });
+
+  // Click outside closes
+  document.addEventListener('click', e => {
+    if (!dropdown.classList.contains('hidden') && !dropdown.contains(e.target)) {
+      closeMenu();
+    }
+  });
+
+  // Escape key closes
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeMenu();
+  });
+
+  // Menu item actions
+  dropdown.addEventListener('click', e => {
+    const item = e.target.closest('[data-action]');
+    if (!item) return;
+    closeMenu();
+    const action = item.dataset.action;
+    if (action === 'admin') {
+      showView('admin');
+    } else if (action === 'signout') {
+      const shell = $('#app-shell');
+      const login = $('#screen-login');
+      if (shell) { shell.style.display = 'none'; shell.classList.add('hidden'); }
+      if (login) { login.style.display = ''; login.classList.add('active'); }
+      showToast('Signed out successfully', 'info');
+    } else if (action === 'profile') {
+      showView('profile');
     }
   });
 }
