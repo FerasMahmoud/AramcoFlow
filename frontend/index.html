@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AramcoFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/supplements.css">
+  <link rel="stylesheet" href="css/fixes.css">
+<style>
+/* Admin module extra styles */
+.admin-teams-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 8px; }
+.admin-team-card { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: border-color 0.15s; }
+.admin-team-card:hover { border-color: var(--accent); }
+.admin-team-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.admin-team-avatar { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+.admin-team-name { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+.admin-team-desc { font-size: 12px; color: var(--text-tertiary); margin-bottom: 12px; line-height: 1.4; }
+.admin-team-stats { display: flex; gap: 16px; margin-bottom: 14px; }
+.admin-team-stat { font-size: 12px; color: var(--text-secondary); }
+.admin-team-stat strong { color: var(--text-primary); font-weight: 600; }
+.admin-team-actions { display: flex; gap: 8px; }
+.admin-roles-table { width: 100%; border-collapse: collapse; }
+.admin-roles-table th { text-align: left; padding: 10px 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); border-bottom: 1px solid var(--border); }
+.admin-roles-table td { padding: 14px 12px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); vertical-align: top; }
+.admin-roles-table tr:last-child td { border-bottom: none; }
+.perm-chip { display: inline-block; padding: 2px 8px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 100px; font-size: 11px; color: var(--text-secondary); margin: 2px 2px 2px 0; }
+.audit-timeline { display: flex; flex-direction: column; gap: 0; }
+.audit-entry { display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+.audit-entry:last-child { border-bottom: none; }
+.audit-entry-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 11px; font-weight: 700; color: white; }
+.audit-entry-body { flex: 1; }
+.audit-entry-action { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.audit-entry-resource { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.audit-entry-time { font-size: 11px; color: var(--text-tertiary); margin-top: 4px; }
+.audit-filter-row { display: flex; gap: 8px; margin-bottom: 20px; }
+.settings-section { margin-bottom: 32px; }
+.settings-section-title { font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 16px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.settings-field { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.settings-field:last-child { border-bottom: none; }
+.settings-field-label { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.settings-field-desc { font-size: 12px; color: var(--text-tertiary); margin-top: 2px; }
+.settings-select { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 13px; color: var(--text-primary); outline: none; cursor: pointer; }
+.toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--border); border-radius: 100px; cursor: pointer; transition: background 0.2s; }
+.toggle-switch input:checked + .toggle-slider { background: var(--accent); }
+.toggle-slider::before { content: ''; position: absolute; width: 14px; height: 14px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s; }
+.toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); }
+.modal-overlay { position: fixed; inset: 0; background: oklch(0% 0 0 / 0.6); z-index: 9999; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+.modal-overlay .modal { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; width: 100%; box-shadow: 0 24px 60px oklch(0% 0 0 / 0.4); }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px 0; }
+.modal-title { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+.modal-close { background: none; border: none; cursor: pointer; color: var(--text-tertiary); padding: 4px; border-radius: 4px; display: flex; }
+.modal-close:hover { background: var(--bg-primary); color: var(--text-primary); }
+.invite-form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+.invite-form label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-tertiary); }
+.invite-form input, .invite-form select { width: 100%; padding: 8px 12px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; color: var(--text-primary); outline: none; box-sizing: border-box; }
+.invite-form input:focus, .invite-form select:focus { border-color: var(--accent); }
+.edit-user-avatar { display: flex; justify-content: center; margin-bottom: 8px; }
+.edit-user-avatar .avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: white; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+  LOGIN SCREEN
+============================================================ -->
+<div id="screen-login" class="screen-login active">
+  <div class="login-ambient">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <rect width="32" height="32" rx="8" fill="var(--accent)"/>
+        <path d="M8 10h6v12H8zM18 10h6v5h-6zM18 18h6v4h-6z" fill="var(--accent-fg)" opacity="0.9"/>
+      </svg>
+      <span>AramcoFlow</span>
+    </div>
+    <h1 class="login-title">Welcome back</h1>
+    <p class="login-sub">Sign in to your workspace</p>
+    <form class="login-form" id="login-form">
+      <div class="field-group">
+        <label for="username">Employee ID or Email</label>
+        <input type="text" id="username" placeholder="e.g. 1234567 or name@aramco.com" value="admin@aramco.com">
+      </div>
+      <div class="field-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" value="password">
+      </div>
+      <div class="login-options">
+        <label class="checkbox-label">
+          <input type="checkbox" checked> <span>Remember me</span>
+        </label>
+        <a href="#" class="login-forgot">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary login-submit">Sign in</button>
+    </form>
+    <div class="login-footer">
+      <span>AramcoFlow v2.1.0</span>
+      <span>·</span>
+      <span>Operations Management</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  APP SHELL
+============================================================ -->
+<div id="app-shell" class="app-shell hidden">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <nav class="breadcrumb" id="breadcrumb">
+        <span class="bc-item">Dashboard</span>
+      </nav>
+    </div>
+    <div class="topbar-center">
+      <button class="search-trigger" id="search-trigger">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <circle cx="6" cy="6" r="4.5" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M9.5 9.5L12 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span>Search or jump to...</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </div>
+    <div class="topbar-right">
+      <button class="topbar-action" id="notif-toggle" aria-label="Notifications">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M8 2a5 5 0 0 1 5 5v2.5l1 1.5H2l1-1.5V7a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M6.5 13a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+        <span class="notif-badge">3</span>
+      </button>
+      <button class="topbar-action" aria-label="Toggle theme" id="theme-toggle">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="icon-moon">
+          <path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6.5 6.5 0 1 0 7 7z" stroke="currentColor" stroke-width="1.3"/>
+        </svg>
+      </button>
+      <button class="avatar-btn" id="user-menu-btn">
+        <span class="avatar" style="background: oklch(55% 0.18 195)">FA</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <nav class="sidebar-nav">
+
+      <div class="nav-section">
+        <button class="nav-item active" data-view="dashboard">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="2" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="2" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="9" y="9" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="kanban">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="3" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="6.5" y="3" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="11" y="3" width="3" height="5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="nav-label">Operations Board</span>
+        </button>
+        <button class="nav-item" data-view="wiki">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M4 2h8a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">SOPs</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Operations</div>
+        <button class="nav-item" data-view="backlog">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M5 4h9M5 8h9M5 12h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="2" cy="4" r="1" fill="currentColor"/>
+            <circle cx="2" cy="8" r="1" fill="currentColor"/>
+            <circle cx="2" cy="12" r="1" fill="currentColor"/>
+          </svg>
+          <span class="nav-label">Work Queue</span>
+        </button>
+        <button class="nav-item" data-view="sprints">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2.5 8a5.5 5.5 0 0 1 5.5-5.5 5.5 5.5 0 0 1 3.9 1.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M13.5 8a5.5 5.5 0 0 1-5.5 5.5 5.5 5.5 0 0 1-3.9-1.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M10.5 2l2 1.6-1.6 2M5.5 14l-2-1.6 1.6-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="nav-label">Campaigns</span>
+        </button>
+        <button class="nav-item" data-view="roadmap">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="3.5" width="7" height="2.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="5" y="7" width="9" height="2.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+            <rect x="3" y="10.5" width="6" height="2.5" rx="1" stroke="currentColor" stroke-width="1.3"/>
+          </svg>
+          <span class="nav-label">Roadmap</span>
+        </button>
+        <button class="nav-item" data-view="reports">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M2 11.5l3.5-3.5 2.5 2 4-5.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M2 14h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Reports</span>
+        </button>
+        <button class="nav-item" data-view="calendar">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M2 7h12M5.5 2v2M10.5 2v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <rect x="5" y="9.5" width="2" height="2" rx="0.4" fill="currentColor" opacity="0.4"/>
+            <rect x="9" y="9.5" width="2" height="2" rx="0.4" fill="currentColor" opacity="0.4"/>
+          </svg>
+          <span class="nav-label">Calendar</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">My Teams</div>
+        <button class="nav-item" data-view="kanban">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="6" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M1.5 13.5c0-2.485 2.015-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="11" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M14.5 13.5c0-1.933-1.567-3.5-3.5-3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Upstream Operations</span>
+        </button>
+        <button class="nav-item" data-view="kanban">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="6" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M1.5 13.5c0-2.485 2.015-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="11" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M14.5 13.5c0-1.933-1.567-3.5-3.5-3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">IT Infrastructure</span>
+        </button>
+        <button class="nav-item" data-view="kanban">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="6" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M1.5 13.5c0-2.485 2.015-4.5 4.5-4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="11" cy="7" r="2" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M14.5 13.5c0-1.933-1.567-3.5-3.5-3.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">HSE Compliance</span>
+        </button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Admin</div>
+        <button class="nav-item" data-view="admin">
+          <svg class="nav-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.3"/>
+            <path d="M8 2v1M8 13v1M2 8h1M13 8h1M3.5 3.5l.7.7M11.8 11.8l.7.7M3.5 12.5l.7-.7M11.8 4.2l.7-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+          <span class="nav-label">Admin Panel</span>
+        </button>
+      </div>
+
+    </nav>
+
+    <div class="sidebar-user">
+      <span class="avatar" style="background: oklch(55% 0.18 195)">FA</span>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name">Feras Al-Amoudi</div>
+        <div class="sidebar-user-role">Super Admin</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content">
+
+    <!-- ======= DASHBOARD VIEW ======= -->
+    <div id="view-dashboard" class="view active">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Overview</div>
+          <h1 class="view-title">Dashboard</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-ghost btn-sm">Export</button>
+          <button class="btn btn-primary btn-sm" id="new-task-btn">+ Work Order</button>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-stripe" style="background: var(--accent)"></div>
+          <div class="stat-label">Active Work Orders</div>
+          <div class="stat-value">47</div>
+          <div class="stat-delta positive">+5 this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background: var(--status-medium)"></div>
+          <div class="stat-label">In Progress</div>
+          <div class="stat-value">18</div>
+          <div class="stat-delta neutral">Across 6 teams</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background: var(--status-done)"></div>
+          <div class="stat-label">Completed</div>
+          <div class="stat-value">124</div>
+          <div class="stat-delta positive">+23 this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-stripe" style="background: var(--status-critical)"></div>
+          <div class="stat-label">Overdue</div>
+          <div class="stat-value">6</div>
+          <div class="stat-delta negative">Needs attention</div>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+
+        <!-- My Tasks -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">My Work Orders</div>
+            <button class="btn btn-ghost btn-xs">View all</button>
+          </div>
+          <div class="task-list">
+            <div class="task-row" data-task-id="1" style="cursor:pointer">
+              <span class="priority-dot" style="background: var(--status-critical)"></span>
+              <div class="task-row-content">
+                <div class="task-row-title">Review Q1 safety inspection reports for Ghawar field</div>
+                <div class="task-row-meta">HSE Compliance · Due Mar 12</div>
+              </div>
+              <span class="task-row-badge" style="background: oklch(62% 0.22 25 / 0.12); color: var(--status-critical)">Critical</span>
+            </div>
+            <div class="task-row" data-task-id="2" style="cursor:pointer">
+              <span class="priority-dot" style="background: var(--status-high)"></span>
+              <div class="task-row-content">
+                <div class="task-row-title">Update SCADA integration documentation</div>
+                <div class="task-row-meta">IT Infrastructure · Due Mar 15</div>
+              </div>
+              <span class="task-row-badge" style="background: oklch(68% 0.18 45 / 0.12); color: var(--status-high)">High</span>
+            </div>
+            <div class="task-row" data-task-id="3" style="cursor:pointer">
+              <span class="priority-dot" style="background: var(--status-medium)"></span>
+              <div class="task-row-content">
+                <div class="task-row-title">Prepare monthly production variance analysis</div>
+                <div class="task-row-meta">Upstream Operations · Due Mar 20</div>
+              </div>
+              <span class="task-row-badge" style="background: oklch(72% 0.16 88 / 0.12); color: var(--status-medium)">Medium</span>
+            </div>
+            <div class="task-row" data-task-id="4" style="cursor:pointer">
+              <span class="priority-dot" style="background: var(--status-low)"></span>
+              <div class="task-row-content">
+                <div class="task-row-title">Coordinate onboarding for 3 new field engineers</div>
+                <div class="task-row-meta">HR Operations · Due Mar 28</div>
+              </div>
+              <span class="task-row-badge" style="background: oklch(65% 0.12 160 / 0.12); color: var(--status-low)">Low</span>
+            </div>
+            <div class="task-row" data-task-id="5" style="cursor:pointer">
+              <span class="priority-dot" style="background: var(--status-medium)"></span>
+              <div class="task-row-content">
+                <div class="task-row-title">Finalize vendor contract for pipeline inspection drones</div>
+                <div class="task-row-meta">Procurement · Due Apr 2</div>
+              </div>
+              <span class="task-row-badge" style="background: oklch(72% 0.16 88 / 0.12); color: var(--status-medium)">Medium</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="widget">
+          <div class="widget-header">
+            <div class="widget-title">Recent Activity</div>
+            <button class="btn btn-ghost btn-xs">View all</button>
+          </div>
+          <div class="activity-feed">
+            <div class="activity-item">
+              <div class="activity-timeline">
+                <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+                <div class="activity-line"></div>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text"><strong>Feras Al-Amoudi</strong> moved <span class="activity-link">Pipeline Inspection Q1</span> to <em>In Review</em></div>
+                <div class="activity-time">2 min ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-timeline">
+                <span class="avatar avatar-xs" style="background: oklch(62% 0.18 280)">KM</span>
+                <div class="activity-line"></div>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text"><strong>Khalid Mansour</strong> commented on <span class="activity-link">SCADA Upgrade Phase 2</span></div>
+                <div class="activity-time">18 min ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-timeline">
+                <span class="avatar avatar-xs" style="background: oklch(65% 0.18 50)">NA</span>
+                <div class="activity-line"></div>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text"><strong>Nora Al-Zahrani</strong> created wiki page <span class="activity-link">Emergency Response Protocol v3</span></div>
+                <div class="activity-time">1 hr ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-timeline">
+                <span class="avatar avatar-xs" style="background: oklch(58% 0.14 150)">SM</span>
+                <div class="activity-line"></div>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text"><strong>Sami Al-Mukhtar</strong> closed 4 tasks in <span class="activity-link">HSE Q1 Audit</span></div>
+                <div class="activity-time">3 hr ago</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-timeline">
+                <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+              </div>
+              <div class="activity-body">
+                <div class="activity-text"><strong>Feras Al-Amoudi</strong> created project <span class="activity-link">Q2 Infrastructure Roadmap</span></div>
+                <div class="activity-time">Yesterday</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Teams Overview -->
+        <div class="widget widget-wide">
+          <div class="widget-header">
+            <div class="widget-title">Teams Overview</div>
+            <button class="btn btn-ghost btn-xs">Manage</button>
+          </div>
+          <div class="teams-grid">
+            <div class="team-card">
+              <div class="team-card-header">
+                <div class="team-avatar" style="background: oklch(55% 0.18 195 / 0.15); color: var(--accent)">UO</div>
+                <div>
+                  <div class="team-name">Upstream Operations</div>
+                  <div class="team-meta">14 members · 12 open work orders</div>
+                </div>
+              </div>
+              <div class="team-progress">
+                <div class="progress-bar"><div class="progress-fill" style="width: 68%; background: var(--accent)"></div></div>
+                <span class="progress-label">68% complete</span>
+              </div>
+            </div>
+            <div class="team-card">
+              <div class="team-card-header">
+                <div class="team-avatar" style="background: oklch(62% 0.18 280 / 0.15); color: oklch(62% 0.18 280)">IT</div>
+                <div>
+                  <div class="team-name">IT Infrastructure</div>
+                  <div class="team-meta">9 members · 8 open work orders</div>
+                </div>
+              </div>
+              <div class="team-progress">
+                <div class="progress-bar"><div class="progress-fill" style="width: 45%; background: oklch(62% 0.18 280)"></div></div>
+                <span class="progress-label">45% complete</span>
+              </div>
+            </div>
+            <div class="team-card">
+              <div class="team-card-header">
+                <div class="team-avatar" style="background: oklch(62% 0.22 25 / 0.15); color: var(--status-critical)">HS</div>
+                <div>
+                  <div class="team-name">HSE Compliance</div>
+                  <div class="team-meta">7 members · 15 open work orders</div>
+                </div>
+              </div>
+              <div class="team-progress">
+                <div class="progress-bar"><div class="progress-fill" style="width: 31%; background: var(--status-critical)"></div></div>
+                <span class="progress-label">31% complete</span>
+              </div>
+            </div>
+            <div class="team-card">
+              <div class="team-card-header">
+                <div class="team-avatar" style="background: oklch(68% 0.18 45 / 0.15); color: var(--status-high)">PR</div>
+                <div>
+                  <div class="team-name">Procurement</div>
+                  <div class="team-meta">6 members · 5 open work orders</div>
+                </div>
+              </div>
+              <div class="team-progress">
+                <div class="progress-bar"><div class="progress-fill" style="width: 82%; background: var(--status-high)"></div></div>
+                <span class="progress-label">82% complete</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======= KANBAN VIEW ======= -->
+    <div id="view-kanban" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Upstream Operations — Q1 2026</h1>
+        </div>
+        <div class="view-actions">
+          <div class="filter-row">
+            <button class="filter-chip active">All</button>
+            <button class="filter-chip">My Work Orders</button>
+            <button class="filter-chip">Critical</button>
+            <button class="filter-chip">Unassigned</button>
+          </div>
+          <button class="btn btn-primary btn-sm" id="kanban-new-task">+ Work Order</button>
+        </div>
+      </div>
+
+      <div class="kanban-board" id="kanban-board">
+
+        <!-- Backlog Column -->
+        <div class="kanban-col" data-col="backlog">
+          <div class="col-header">
+            <div class="col-header-left">
+              <span class="col-dot" style="background: var(--text-tertiary)"></span>
+              <span class="col-title">Queue</span>
+              <span class="col-count">4</span>
+            </div>
+            <button class="col-add" title="Add task">+</button>
+          </div>
+          <div class="col-cards" id="col-backlog">
+            <div class="task-card" draggable="true" data-task-id="t-1" data-col="backlog" data-wo-id="WO-1031">
+              <div class="card-priority-rail" style="background: var(--status-low)"></div>
+              <div class="card-body">
+                <div class="card-title">Drone fleet procurement — initial vendor comparison</div>
+                <div class="card-tags">
+                  <span class="tag">Procurement</span>
+                  <span class="tag">Research</span>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(65% 0.18 50)">NA</span>
+                    <span class="card-id">AFW-089</span>
+                  </div>
+                  <span class="card-due">Apr 10</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-2" data-col="backlog" data-wo-id="WO-1042">
+              <div class="card-priority-rail" style="background: var(--status-medium)"></div>
+              <div class="card-body">
+                <div class="card-title">Define KPI framework for production efficiency 2026</div>
+                <div class="card-tags">
+                  <span class="tag">Strategy</span>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(62% 0.18 280)">KM</span>
+                    <span class="card-id">AFW-091</span>
+                  </div>
+                  <span class="card-due">Apr 15</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-3" data-col="backlog" data-wo-id="WO-1044">
+              <div class="card-priority-rail" style="background: var(--status-low)"></div>
+              <div class="card-body">
+                <div class="card-title">Archive 2025 production logs to cold storage</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(58% 0.14 150)">SM</span>
+                    <span class="card-id">AFW-094</span>
+                  </div>
+                  <span class="card-due">Apr 30</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-4" data-col="backlog" data-wo-id="WO-1052">
+              <div class="card-priority-rail" style="background: var(--status-low)"></div>
+              <div class="card-body">
+                <div class="card-title">Review contractor safety briefings — offshore rigs</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+                    <span class="card-id">AFW-096</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In Progress Column -->
+        <div class="kanban-col" data-col="inprogress">
+          <div class="col-header">
+            <div class="col-header-left">
+              <span class="col-dot" style="background: var(--accent)"></span>
+              <span class="col-title">In Progress</span>
+              <span class="col-count">3</span>
+            </div>
+            <button class="col-add" title="Add task">+</button>
+          </div>
+          <div class="col-cards" id="col-inprogress">
+            <div class="task-card" draggable="true" data-task-id="t-5" data-col="inprogress" data-wo-id="WO-1047">
+              <div class="card-priority-rail" style="background: var(--status-critical)"></div>
+              <div class="card-body">
+                <div class="card-title">Review Q1 safety inspection reports — Ghawar field</div>
+                <div class="card-tags">
+                  <span class="tag">HSE</span>
+                  <span class="tag">Urgent</span>
+                </div>
+                <div class="card-checklist">
+                  <div class="checklist-bar">
+                    <div class="checklist-fill" style="width: 40%"></div>
+                  </div>
+                  <span class="checklist-label">2/5 done</span>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+                    <span class="card-id">AFW-078</span>
+                  </div>
+                  <span class="card-due overdue">Mar 12</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-6" data-col="inprogress" data-wo-id="WO-1041">
+              <div class="card-priority-rail" style="background: var(--status-high)"></div>
+              <div class="card-body">
+                <div class="card-title">SCADA integration documentation update — Phase 2</div>
+                <div class="card-tags">
+                  <span class="tag">Documentation</span>
+                  <span class="tag">IT</span>
+                </div>
+                <div class="card-checklist">
+                  <div class="checklist-bar">
+                    <div class="checklist-fill" style="width: 70%"></div>
+                  </div>
+                  <span class="checklist-label">7/10 done</span>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(62% 0.18 280)">KM</span>
+                    <span class="card-id">AFW-081</span>
+                  </div>
+                  <span class="card-due">Mar 15</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-7" data-col="inprogress">
+              <div class="card-priority-rail" style="background: var(--status-medium)"></div>
+              <div class="card-body">
+                <div class="card-title">Monthly production variance analysis — February</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(65% 0.18 50)">NA</span>
+                    <span class="card-id">AFW-083</span>
+                  </div>
+                  <span class="card-due">Mar 20</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- In Review Column -->
+        <div class="kanban-col" data-col="review">
+          <div class="col-header">
+            <div class="col-header-left">
+              <span class="col-dot" style="background: var(--status-medium)"></span>
+              <span class="col-title">In Review</span>
+              <span class="col-count">2</span>
+            </div>
+            <button class="col-add" title="Add task">+</button>
+          </div>
+          <div class="col-cards" id="col-review">
+            <div class="task-card" draggable="true" data-task-id="t-8" data-col="review">
+              <div class="card-priority-rail" style="background: var(--status-high)"></div>
+              <div class="card-body">
+                <div class="card-title">Pipeline corrosion assessment report — Eastern Province</div>
+                <div class="card-tags">
+                  <span class="tag">Engineering</span>
+                </div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(58% 0.14 150)">SM</span>
+                    <span class="card-id">AFW-071</span>
+                  </div>
+                  <span class="card-due">Mar 10</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card" draggable="true" data-task-id="t-9" data-col="review">
+              <div class="card-priority-rail" style="background: var(--status-medium)"></div>
+              <div class="card-body">
+                <div class="card-title">Refinery maintenance schedule — Ras Tanura Q2</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(62% 0.18 280)">KM</span>
+                    <span class="card-id">AFW-074</span>
+                  </div>
+                  <span class="card-due">Mar 18</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Done Column -->
+        <div class="kanban-col" data-col="done">
+          <div class="col-header">
+            <div class="col-header-left">
+              <span class="col-dot" style="background: var(--status-done)"></span>
+              <span class="col-title">Done</span>
+              <span class="col-count">3</span>
+            </div>
+          </div>
+          <div class="col-cards" id="col-done">
+            <div class="task-card done" draggable="true" data-task-id="t-10" data-col="done">
+              <div class="card-priority-rail" style="background: var(--status-done)"></div>
+              <div class="card-body">
+                <div class="card-title">Finalize Q4 2025 production report</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+                    <span class="card-id">AFW-062</span>
+                  </div>
+                  <span class="card-due done-date">Feb 28</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card done" draggable="true" data-task-id="t-11" data-col="done">
+              <div class="card-priority-rail" style="background: var(--status-done)"></div>
+              <div class="card-body">
+                <div class="card-title">Vendor qualification — 3 shortlisted suppliers</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(65% 0.18 50)">NA</span>
+                    <span class="card-id">AFW-065</span>
+                  </div>
+                  <span class="card-due done-date">Mar 1</span>
+                </div>
+              </div>
+            </div>
+            <div class="task-card done" draggable="true" data-task-id="t-12" data-col="done">
+              <div class="card-priority-rail" style="background: var(--status-done)"></div>
+              <div class="card-body">
+                <div class="card-title">Emergency shutdown system test — Abqaiq</div>
+                <div class="card-meta">
+                  <div class="card-meta-left">
+                    <span class="avatar avatar-xs" style="background: oklch(58% 0.14 150)">SM</span>
+                    <span class="card-id">AFW-068</span>
+                  </div>
+                  <span class="card-due done-date">Mar 3</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======= WIKI VIEW ======= -->
+    <div id="view-wiki" class="view">
+      <div class="wiki-layout">
+
+        <!-- Page Tree -->
+        <div class="wiki-tree">
+          <div class="wiki-tree-header">
+            <span>Pages</span>
+            <button class="btn btn-ghost btn-xs">+ New</button>
+          </div>
+          <div class="wiki-tree-search">
+            <input type="text" placeholder="Filter pages...">
+          </div>
+          <nav class="page-tree">
+            <div class="tree-item expanded active">
+              <svg class="tree-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+              <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>Upstream Operations</span>
+            </div>
+            <div class="tree-children">
+              <div class="tree-item active">
+                <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+                <span>Emergency Response Protocol v3</span>
+              </div>
+              <div class="tree-item">
+                <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+                <span>Field Operations Manual 2026</span>
+              </div>
+              <div class="tree-item expanded">
+                <svg class="tree-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+                <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/></svg>
+                <span>HSE Standards</span>
+              </div>
+              <div class="tree-children tree-children-2">
+                <div class="tree-item">
+                  <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+                  <span>Permit to Work System</span>
+                </div>
+                <div class="tree-item">
+                  <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 2h8a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.2"/></svg>
+                  <span>Incident Reporting SOP</span>
+                </div>
+              </div>
+            </div>
+            <div class="tree-item">
+              <svg class="tree-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" fill="none" transform="rotate(-90 6 6)"/></svg>
+              <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>IT Infrastructure</span>
+            </div>
+            <div class="tree-item">
+              <svg class="tree-chevron" width="12" height="12" viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.2" fill="none" transform="rotate(-90 6 6)"/></svg>
+              <svg class="tree-icon" width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/></svg>
+              <span>Corporate Policies</span>
+            </div>
+          </nav>
+        </div>
+
+        <!-- Wiki Content -->
+        <div class="wiki-content">
+          <div class="wiki-doc-header">
+            <div class="wiki-breadcrumb">Upstream Operations / Emergency Response</div>
+            <div class="wiki-doc-actions">
+              <button class="btn btn-ghost btn-sm">Edit</button>
+              <button class="btn btn-ghost btn-sm">History</button>
+              <button class="btn btn-ghost btn-sm">Share</button>
+            </div>
+          </div>
+
+          <article class="wiki-article">
+            <div class="wiki-meta-top">
+              <span class="wiki-eyebrow">STANDARD OPERATING PROCEDURE</span>
+            </div>
+            <h1 class="wiki-h1">Emergency Response Protocol</h1>
+            <div class="wiki-doc-meta">
+              <span class="avatar avatar-xs" style="background: oklch(65% 0.18 50)">NA</span>
+              <span>Updated by <strong>Nora Al-Zahrani</strong></span>
+              <span class="wiki-meta-sep">·</span>
+              <span>March 6, 2026</span>
+              <span class="wiki-meta-sep">·</span>
+              <span class="wiki-version-badge">v3.0</span>
+            </div>
+
+            <div class="wiki-body">
+              <div class="wiki-callout wiki-callout-warning">
+                <div class="callout-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5L14.5 13H1.5L8 1.5z" stroke="currentColor" stroke-width="1.3"/><path d="M8 6v3.5M8 11v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                </div>
+                <div class="callout-body">
+                  <div class="callout-title">Safety Critical Document</div>
+                  <div class="callout-text">This document is subject to mandatory annual review. Any field modifications must be approved by the HSE Manager before implementation.</div>
+                </div>
+              </div>
+
+              <h2 class="wiki-h2">1. Scope and Purpose</h2>
+              <p class="wiki-p">This protocol establishes the emergency response procedures for all Aramco upstream operations facilities, including onshore and offshore drilling sites, processing plants, and pipeline networks. It applies to all personnel—employees, contractors, and visitors—present on Aramco-operated premises.</p>
+
+              <h2 class="wiki-h2">2. Emergency Classification</h2>
+              <table class="wiki-table">
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Classification</th>
+                    <th>Response Lead</th>
+                    <th>Notification</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="wiki-badge" style="background: oklch(62% 0.22 25 / 0.15); color: var(--status-critical)">L1</span></td>
+                    <td>Major Incident</td>
+                    <td>Emergency Commander</td>
+                    <td>Immediate — all channels</td>
+                  </tr>
+                  <tr>
+                    <td><span class="wiki-badge" style="background: oklch(68% 0.18 45 / 0.15); color: var(--status-high)">L2</span></td>
+                    <td>Significant Event</td>
+                    <td>Facility Manager</td>
+                    <td>Within 15 minutes</td>
+                  </tr>
+                  <tr>
+                    <td><span class="wiki-badge" style="background: oklch(72% 0.16 88 / 0.15); color: var(--status-medium)">L3</span></td>
+                    <td>Minor Incident</td>
+                    <td>Shift Supervisor</td>
+                    <td>Within 1 hour</td>
+                  </tr>
+                  <tr>
+                    <td><span class="wiki-badge" style="background: oklch(65% 0.12 160 / 0.15); color: var(--status-low)">L4</span></td>
+                    <td>Near Miss</td>
+                    <td>Area Supervisor</td>
+                    <td>Within 24 hours</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <h2 class="wiki-h2">3. Immediate Response Actions</h2>
+              <ol class="wiki-ol">
+                <li>Activate the nearest emergency alarm and initiate site evacuation.</li>
+                <li>Contact Emergency Control Room at <code class="wiki-code">+966-13-872-0000</code> (24/7).</li>
+                <li>Account for all personnel at designated muster points.</li>
+                <li>Isolate the affected area and establish a 500-meter exclusion zone for hydrocarbon incidents.</li>
+                <li>Notify the Emergency Response Team leader and await further instructions.</li>
+              </ol>
+
+              <h2 class="wiki-h2">4. Key Contacts</h2>
+              <div class="wiki-contacts-grid">
+                <div class="wiki-contact-card">
+                  <div class="wiki-contact-role">Emergency Control Room</div>
+                  <div class="wiki-contact-name">24/7 Operations Center</div>
+                  <code class="wiki-contact-phone">+966-13-872-0000</code>
+                </div>
+                <div class="wiki-contact-card">
+                  <div class="wiki-contact-role">HSE Manager</div>
+                  <div class="wiki-contact-name">Sami Al-Mukhtar</div>
+                  <code class="wiki-contact-phone">Ext. 4821</code>
+                </div>
+                <div class="wiki-contact-card">
+                  <div class="wiki-contact-role">Medical Response</div>
+                  <div class="wiki-contact-name">Occupational Health</div>
+                  <code class="wiki-contact-phone">Ext. 3300</code>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="wiki-toc">
+          <div class="wiki-toc-title">On this page</div>
+          <nav class="toc-nav">
+            <a href="#" class="toc-link toc-h2 active">1. Scope and Purpose</a>
+            <a href="#" class="toc-link toc-h2">2. Emergency Classification</a>
+            <a href="#" class="toc-link toc-h2">3. Immediate Response Actions</a>
+            <a href="#" class="toc-link toc-h2">4. Key Contacts</a>
+          </nav>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ======= ADMIN VIEW ======= -->
+    <div id="view-admin" class="view">
+      <div class="admin-layout">
+
+        <!-- Admin Sidebar Nav -->
+        <div class="admin-nav">
+          <div class="admin-nav-title">Admin Panel</div>
+          <button class="admin-nav-item active" data-admin="users">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 13.5C2 10.962 4.462 9 7.5 9s5.5 1.962 5.5 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Users
+          </button>
+          <button class="admin-nav-item" data-admin="teams">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="5.5" cy="5" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 13c0-2.209 1.791-4 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="10" cy="6" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M13.5 13c0-1.933-1.567-3.5-3.5-3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Teams
+          </button>
+          <button class="admin-nav-item" data-admin="roles">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1l1.5 4.5H14L10 8.5l1.5 4.5L7.5 10.5 4 13l1.5-4.5L1 5.5h5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            Roles & Permissions
+          </button>
+          <button class="admin-nav-item" data-admin="audit">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="11" height="11" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 7.5l2 2 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Audit Log
+          </button>
+          <button class="admin-nav-item" data-admin="settings">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 1v1.5M7.5 12.5V14M1 7.5h1.5M12.5 7.5H14M3.05 3.05l1.06 1.06M10.9 10.9l1.05 1.05M3.05 11.95l1.06-1.06M10.9 4.1l1.05-1.05" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            System Settings
+          </button>
+        </div>
+
+        <!-- Admin Main -->
+        <div class="admin-main">
+          <div class="admin-section-header">
+            <div>
+              <h2 class="admin-section-title">Users</h2>
+              <p class="admin-section-sub">Manage users, roles, and access for all 300 workspace members.</p>
+            </div>
+            <div class="admin-header-actions">
+              <input type="text" class="admin-search" placeholder="Search users...">
+              <button class="btn btn-primary btn-sm">+ Invite User</button>
+            </div>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Employee ID</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Status</th>
+                  <th>Last Active</th>
+                  <th class="col-actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="table-row">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar avatar-sm" style="background: oklch(55% 0.18 195)">FA</span>
+                      <div>
+                        <div class="user-name">Feras Al-Amoudi</div>
+                        <div class="user-email">f.alamoudi@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="mono-sm">1034521</code></td>
+                  <td>IT Operations</td>
+                  <td><span class="role-badge role-superadmin">Super Admin</span></td>
+                  <td><span class="status-dot active"></span><span>Active</span></td>
+                  <td>Just now</td>
+                  <td class="row-actions">
+                    <button class="row-action-btn">Edit</button>
+                    <button class="row-action-btn">Disable</button>
+                  </td>
+                </tr>
+                <tr class="table-row">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar avatar-sm" style="background: oklch(62% 0.18 280)">KM</span>
+                      <div>
+                        <div class="user-name">Khalid Mansour</div>
+                        <div class="user-email">k.mansour@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="mono-sm">1028844</code></td>
+                  <td>IT Infrastructure</td>
+                  <td><span class="role-badge role-admin">Team Admin</span></td>
+                  <td><span class="status-dot active"></span><span>Active</span></td>
+                  <td>18 min ago</td>
+                  <td class="row-actions">
+                    <button class="row-action-btn">Edit</button>
+                    <button class="row-action-btn">Disable</button>
+                  </td>
+                </tr>
+                <tr class="table-row">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar avatar-sm" style="background: oklch(65% 0.18 50)">NA</span>
+                      <div>
+                        <div class="user-name">Nora Al-Zahrani</div>
+                        <div class="user-email">n.alzahrani@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="mono-sm">1041102</code></td>
+                  <td>Upstream Operations</td>
+                  <td><span class="role-badge role-pm">Project Manager</span></td>
+                  <td><span class="status-dot active"></span><span>Active</span></td>
+                  <td>1 hr ago</td>
+                  <td class="row-actions">
+                    <button class="row-action-btn">Edit</button>
+                    <button class="row-action-btn">Disable</button>
+                  </td>
+                </tr>
+                <tr class="table-row">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar avatar-sm" style="background: oklch(58% 0.14 150)">SM</span>
+                      <div>
+                        <div class="user-name">Sami Al-Mukhtar</div>
+                        <div class="user-email">s.almukhtar@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="mono-sm">1019773</code></td>
+                  <td>HSE Compliance</td>
+                  <td><span class="role-badge role-member">Member</span></td>
+                  <td><span class="status-dot active"></span><span>Active</span></td>
+                  <td>3 hr ago</td>
+                  <td class="row-actions">
+                    <button class="row-action-btn">Edit</button>
+                    <button class="row-action-btn">Disable</button>
+                  </td>
+                </tr>
+                <tr class="table-row">
+                  <td>
+                    <div class="user-cell">
+                      <span class="avatar avatar-sm" style="background: oklch(55% 0.12 220)">AR</span>
+                      <div>
+                        <div class="user-name">Ahmad Rashidi</div>
+                        <div class="user-email">a.rashidi@aramco.com</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><code class="mono-sm">1055091</code></td>
+                  <td>Procurement</td>
+                  <td><span class="role-badge role-viewer">Viewer</span></td>
+                  <td><span class="status-dot inactive"></span><span>Inactive</span></td>
+                  <td>3 days ago</td>
+                  <td class="row-actions">
+                    <button class="row-action-btn">Edit</button>
+                    <button class="row-action-btn">Enable</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span class="table-count">Showing 5 of 300 users</span>
+            <div class="pagination">
+              <button class="page-btn" disabled>Previous</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <span class="page-ellipsis">…</span>
+              <button class="page-btn">30</button>
+              <button class="page-btn">Next</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= BACKLOG VIEW ======= -->
+    <div id="view-backlog" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Work Queue</h1>
+        </div>
+        <div class="view-actions">
+          <div class="filter-row">
+            <button class="filter-chip active">All</button>
+            <button class="filter-chip">Inspections</button>
+            <button class="filter-chip">NCRs</button>
+            <button class="filter-chip">Work Orders</button>
+          </div>
+          <button class="btn btn-primary btn-sm">+ Create Issue</button>
+        </div>
+      </div>
+
+      <div class="epic-labels">
+        <button class="epic-label epic-active">All Work Packages</button>
+        <button class="epic-label" style="border-color:oklch(62% 0.22 25 / 0.4);color:var(--status-critical)">Safety Audit</button>
+        <button class="epic-label" style="border-color:oklch(62% 0.18 280 / 0.4);color:oklch(62% 0.18 280)">SCADA Upgrade</button>
+        <button class="epic-label" style="border-color:oklch(68% 0.18 45 / 0.4);color:var(--status-high)">Infrastructure</button>
+      </div>
+
+      <!-- Active Campaign -->
+      <div class="backlog-sprint">
+        <div class="sprint-header">
+          <div class="sprint-header-left">
+            <button class="sprint-chevron-btn"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.3"/></svg></button>
+            <span class="sprint-name">Campaign 4 — Mar 1–15</span>
+            <span class="sprint-badge sprint-active">Active</span>
+            <span class="sprint-count">8 issues</span>
+          </div>
+          <div class="sprint-header-right">
+            <div class="sprint-stats-row">
+              <span class="sprint-stat-done">5 done</span>
+              <span class="sprint-stat-mid">3 in progress</span>
+            </div>
+            <button class="btn btn-ghost btn-sm">Close Campaign</button>
+          </div>
+        </div>
+        <div class="sprint-issues">
+          <div class="issue-row" data-task-id="t-5" data-wo-id="WO-1047">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-task" title="Work Order"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-078</span>
+            <div class="issue-title-text">Review Q1 safety inspection reports — Ghawar field</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-critical)"></span>
+              <span class="issue-chip chip-inprogress">In Progress</span>
+              <span class="issue-epic-tag" style="background:oklch(62% 0.22 25 / 0.1);color:var(--status-critical)">Safety Audit</span>
+              <span class="issue-pts">3</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+          </div>
+          <div class="issue-row" data-task-id="t-6" data-wo-id="WO-1041">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-story" title="Inspection"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-081</span>
+            <div class="issue-title-text">SCADA integration documentation update — Phase 2</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-high)"></span>
+              <span class="issue-chip chip-inprogress">In Progress</span>
+              <span class="issue-epic-tag" style="background:oklch(62% 0.18 280 / 0.1);color:oklch(62% 0.18 280)">SCADA Upgrade</span>
+              <span class="issue-pts">5</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+          </div>
+          <div class="issue-row" data-task-id="t-8" data-wo-id="WO-1042">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-bug" title="NCR"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 3v3.5M6 8.5v.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-071</span>
+            <div class="issue-title-text">Pipeline corrosion assessment report — Eastern Province</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-high)"></span>
+              <span class="issue-chip chip-review">In Review</span>
+              <span class="issue-epic-tag" style="background:oklch(68% 0.18 45 / 0.1);color:var(--status-high)">Infrastructure</span>
+              <span class="issue-pts">8</span>
+              <span class="avatar avatar-xs" style="background:oklch(58% 0.14 150)">SM</span>
+            </div>
+          </div>
+          <div class="issue-row" data-task-id="t-9">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-task" title="Work Order"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-074</span>
+            <div class="issue-title-text">Refinery maintenance schedule — Ras Tanura Q2</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-medium)"></span>
+              <span class="issue-chip chip-review">In Review</span>
+              <span class="issue-pts">5</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+          </div>
+          <div class="issue-row issue-done" data-task-id="t-10">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-task" title="Work Order"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-062</span>
+            <div class="issue-title-text issue-done-text">Finalize Q4 2025 production report</div>
+            <div class="issue-row-meta">
+              <span class="issue-chip chip-done">Done</span>
+              <span class="issue-pts">3</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign 5 (Planned) -->
+      <div class="backlog-sprint">
+        <div class="sprint-header">
+          <div class="sprint-header-left">
+            <button class="sprint-chevron-btn"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.3"/></svg></button>
+            <span class="sprint-name">Campaign 5 — Mar 16–31</span>
+            <span class="sprint-badge sprint-planned">Planned</span>
+            <span class="sprint-count">5 issues · 24 man-hrs</span>
+          </div>
+          <div class="sprint-header-right">
+            <button class="btn btn-ghost btn-sm">Edit Campaign</button>
+            <button class="btn btn-primary btn-sm">Launch Campaign</button>
+          </div>
+        </div>
+        <div class="sprint-issues">
+          <div class="issue-row" data-task-id="t-7">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-story"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-083</span>
+            <div class="issue-title-text">Monthly production variance analysis — February</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-medium)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">5</span>
+              <span class="avatar avatar-xs" style="background:oklch(65% 0.18 50)">NA</span>
+            </div>
+          </div>
+          <div class="issue-row" data-task-id="t-1">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-task"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-089</span>
+            <div class="issue-title-text">Drone fleet procurement — initial vendor comparison</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-low)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">8</span>
+              <span class="avatar avatar-xs" style="background:oklch(65% 0.18 50)">NA</span>
+            </div>
+          </div>
+          <div class="issue-row" data-task-id="t-2">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-story"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-091</span>
+            <div class="issue-title-text">Define KPI framework for production efficiency 2026</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-medium)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">5</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backlog -->
+      <div class="backlog-sprint">
+        <div class="sprint-header">
+          <div class="sprint-header-left">
+            <button class="sprint-chevron-btn"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.3"/></svg></button>
+            <span class="sprint-name">Unscheduled Queue</span>
+            <span class="sprint-count">8 issues · 48 man-hrs</span>
+          </div>
+          <div class="sprint-header-right">
+            <button class="btn btn-ghost btn-sm">+ New Campaign</button>
+          </div>
+        </div>
+        <div class="sprint-issues">
+          <div class="issue-row">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-bug"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 3v3.5M6 8.5v.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-094</span>
+            <div class="issue-title-text">Archive 2025 production logs to cold storage</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-low)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">3</span>
+              <span class="avatar avatar-xs" style="background:oklch(58% 0.14 150)">SM</span>
+            </div>
+          </div>
+          <div class="issue-row">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-task"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-096</span>
+            <div class="issue-title-text">Review contractor safety briefings — offshore rigs</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-critical)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">13</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+          </div>
+          <div class="issue-row">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-story"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-101</span>
+            <div class="issue-title-text">Upgrade network switches — Admin building floors 3–5</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-medium)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">5</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+          </div>
+          <div class="issue-row">
+            <div class="issue-drag">⠿</div>
+            <div class="itype itype-story"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+            <span class="issue-id-label">AFW-103</span>
+            <div class="issue-title-text">Implement new incident reporting portal for field workers</div>
+            <div class="issue-row-meta">
+              <span class="issue-prio-dot" style="background:var(--status-high)"></span>
+              <span class="issue-chip chip-todo">To Do</span>
+              <span class="issue-pts">13</span>
+              <span class="avatar avatar-xs" style="background:oklch(65% 0.18 50)">NA</span>
+            </div>
+          </div>
+          <div class="backlog-create-row">
+            <button class="btn btn-ghost btn-sm">+ Create issue</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= SPRINTS VIEW ======= -->
+    <div id="view-sprints" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Campaigns</h1>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-ghost btn-sm">Campaign Settings</button>
+          <button class="btn btn-primary btn-sm">+ New Campaign</button>
+        </div>
+      </div>
+
+      <!-- Sprint Health Cards -->
+      <div class="sprint-kpi-row">
+        <div class="sprint-kpi-card">
+          <div class="sprint-kpi-val">Campaign 4</div>
+          <div class="sprint-kpi-label">Current Campaign</div>
+          <div class="sprint-kpi-sub">Mar 1 — Mar 15, 2026</div>
+        </div>
+        <div class="sprint-kpi-card">
+          <div class="sprint-kpi-val" style="color:var(--status-medium)">4</div>
+          <div class="sprint-kpi-label">Days Remaining</div>
+          <div class="sprint-kpi-sub">of 15 days</div>
+        </div>
+        <div class="sprint-kpi-card">
+          <div class="sprint-kpi-val">24 / 40</div>
+          <div class="sprint-kpi-label">Points Completed</div>
+          <div class="sprint-kpi-progress"><div class="progress-bar"><div class="progress-fill" style="width:60%;background:var(--accent)"></div></div><span class="progress-label">60%</span></div>
+        </div>
+        <div class="sprint-kpi-card">
+          <div class="sprint-kpi-val">8</div>
+          <div class="sprint-kpi-label">Open Issues</div>
+          <div class="sprint-kpi-sub">5 done · 3 in progress</div>
+        </div>
+        <div class="sprint-kpi-card">
+          <div class="sprint-kpi-val" style="color:var(--status-medium)">+4</div>
+          <div class="sprint-kpi-label">Scope Change</div>
+          <div class="sprint-kpi-sub">Issues added mid-sprint</div>
+        </div>
+      </div>
+
+      <!-- Sprint Tabs -->
+      <div class="sprint-tabs">
+        <button class="sprint-tab active" data-sprint-tab="active">Active Campaign</button>
+        <button class="sprint-tab" data-sprint-tab="history">Campaign History</button>
+        <button class="sprint-tab" data-sprint-tab="planning">Planning</button>
+      </div>
+
+      <!-- Active Campaign Panel -->
+      <div class="sprint-panel" id="sprint-panel-active">
+        <div class="sprint-mini-board">
+          <div class="sprint-mini-col">
+            <div class="sprint-mini-col-hdr"><span class="col-dot" style="background:var(--text-tertiary)"></span><span>To Do</span><span class="col-count">0</span></div>
+            <div class="sprint-mini-empty">No items</div>
+          </div>
+          <div class="sprint-mini-col">
+            <div class="sprint-mini-col-hdr"><span class="col-dot" style="background:var(--accent)"></span><span>In Progress</span><span class="col-count">3</span></div>
+            <div class="sprint-mini-issue" data-task-id="t-5">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-078</span><span class="sprint-mini-title">Q1 Safety Inspection — Ghawar</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+            <div class="sprint-mini-issue" data-task-id="t-6">
+              <div class="itype itype-story"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-081</span><span class="sprint-mini-title">SCADA Documentation Phase 2</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+            <div class="sprint-mini-issue" data-task-id="t-7">
+              <div class="itype itype-story"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-083</span><span class="sprint-mini-title">Production Variance Analysis</span>
+              <span class="avatar avatar-xs" style="background:oklch(65% 0.18 50)">NA</span>
+            </div>
+          </div>
+          <div class="sprint-mini-col">
+            <div class="sprint-mini-col-hdr"><span class="col-dot" style="background:var(--status-medium)"></span><span>In Review</span><span class="col-count">2</span></div>
+            <div class="sprint-mini-issue" data-task-id="t-8">
+              <div class="itype itype-bug"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 3v3.5M6 8.5v.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-071</span><span class="sprint-mini-title">Pipeline Corrosion — Eastern Province</span>
+              <span class="avatar avatar-xs" style="background:oklch(58% 0.14 150)">SM</span>
+            </div>
+            <div class="sprint-mini-issue" data-task-id="t-9">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-074</span><span class="sprint-mini-title">Refinery Maintenance — Ras Tanura Q2</span>
+              <span class="avatar avatar-xs" style="background:oklch(62% 0.18 280)">KM</span>
+            </div>
+          </div>
+          <div class="sprint-mini-col">
+            <div class="sprint-mini-col-hdr"><span class="col-dot" style="background:var(--status-done)"></span><span>Done</span><span class="col-count">3</span></div>
+            <div class="sprint-mini-issue issue-done" data-task-id="t-10">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-062</span><span class="sprint-mini-title issue-done-text">Q4 2025 production report</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+            <div class="sprint-mini-issue issue-done" data-task-id="t-11">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-065</span><span class="sprint-mini-title issue-done-text">Vendor qualification — 3 suppliers</span>
+              <span class="avatar avatar-xs" style="background:oklch(65% 0.18 50)">NA</span>
+            </div>
+            <div class="sprint-mini-issue issue-done" data-task-id="t-12">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="sprint-mini-id">AFW-068</span><span class="sprint-mini-title issue-done-text">Emergency shutdown system test</span>
+              <span class="avatar avatar-xs" style="background:oklch(58% 0.14 150)">SM</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Campaign History Panel -->
+      <div class="sprint-panel hidden" id="sprint-panel-history">
+        <div class="sprint-history-list">
+          <div class="sprint-history-item">
+            <div class="sprint-history-hdr">
+              <span class="sprint-history-name">Campaign 3 — Feb 15–28</span>
+              <span class="sprint-badge sprint-completed">Completed</span>
+              <span class="sprint-history-date">Completed Feb 28, 2026</span>
+            </div>
+            <div class="sprint-history-stats">
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">32</div><div class="sprint-hist-lbl">Points</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">12</div><div class="sprint-hist-lbl">Closed</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">2</div><div class="sprint-hist-lbl">Carried over</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val" style="color:var(--status-low)">100%</div><div class="sprint-hist-lbl">Commitment</div></div>
+            </div>
+          </div>
+          <div class="sprint-history-item">
+            <div class="sprint-history-hdr">
+              <span class="sprint-history-name">Campaign 2 — Feb 1–14</span>
+              <span class="sprint-badge sprint-completed">Completed</span>
+              <span class="sprint-history-date">Completed Feb 14, 2026</span>
+            </div>
+            <div class="sprint-history-stats">
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">28</div><div class="sprint-hist-lbl">Points</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">9</div><div class="sprint-hist-lbl">Closed</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">4</div><div class="sprint-hist-lbl">Carried over</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val" style="color:var(--status-medium)">84%</div><div class="sprint-hist-lbl">Commitment</div></div>
+            </div>
+          </div>
+          <div class="sprint-history-item">
+            <div class="sprint-history-hdr">
+              <span class="sprint-history-name">Campaign 1 — Jan 15–31</span>
+              <span class="sprint-badge sprint-completed">Completed</span>
+              <span class="sprint-history-date">Completed Jan 31, 2026</span>
+            </div>
+            <div class="sprint-history-stats">
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">20</div><div class="sprint-hist-lbl">Points</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">7</div><div class="sprint-hist-lbl">Closed</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val">1</div><div class="sprint-hist-lbl">Carried over</div></div>
+              <div class="sprint-hist-stat"><div class="sprint-hist-val" style="color:var(--status-low)">91%</div><div class="sprint-hist-lbl">Commitment</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planning Panel -->
+      <div class="sprint-panel hidden" id="sprint-panel-planning">
+        <div class="sprint-planning-note">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3M8 9.5v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <span>Drag work orders from the Work Queue into Campaign 5 to plan the next campaign.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= ROADMAP VIEW ======= -->
+    <div id="view-roadmap" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Roadmap</h1>
+        </div>
+        <div class="view-actions">
+          <div class="filter-row">
+            <button class="filter-chip active">Quarters</button>
+            <button class="filter-chip">Months</button>
+            <button class="filter-chip">Weeks</button>
+          </div>
+          <button class="btn btn-ghost btn-sm">+ Work Package</button>
+          <button class="btn btn-primary btn-sm">Share</button>
+        </div>
+      </div>
+      <div class="roadmap-wrap">
+        <!-- Label column -->
+        <div class="roadmap-labels">
+          <div class="roadmap-label-hdr">Work Package</div>
+          <div class="roadmap-label"><span class="roadmap-epic-dot" style="background:var(--status-critical)"></span>Safety Audit Q1</div>
+          <div class="roadmap-label"><span class="roadmap-epic-dot" style="background:oklch(62% 0.18 280)"></span>SCADA Upgrade Phase 2</div>
+          <div class="roadmap-label"><span class="roadmap-epic-dot" style="background:var(--status-high)"></span>Infrastructure Modernization</div>
+          <div class="roadmap-label"><span class="roadmap-epic-dot" style="background:var(--accent)"></span>Q2 Field Operations</div>
+          <div class="roadmap-label"><span class="roadmap-epic-dot" style="background:var(--status-low)"></span>Procurement Initiatives</div>
+        </div>
+        <!-- Timeline -->
+        <div class="roadmap-timeline-wrap">
+          <!-- Quarter headers -->
+          <div class="roadmap-qtr-row">
+            <div class="roadmap-qtr">Q1 2026</div>
+            <div class="roadmap-qtr">Q2 2026</div>
+            <div class="roadmap-qtr">Q3 2026</div>
+            <div class="roadmap-qtr">Q4 2026</div>
+          </div>
+          <!-- Month headers -->
+          <div class="roadmap-month-row">
+            <div class="roadmap-month">Jan</div><div class="roadmap-month">Feb</div><div class="roadmap-month">Mar</div>
+            <div class="roadmap-month">Apr</div><div class="roadmap-month">May</div><div class="roadmap-month">Jun</div>
+            <div class="roadmap-month">Jul</div><div class="roadmap-month">Aug</div><div class="roadmap-month">Sep</div>
+            <div class="roadmap-month">Oct</div><div class="roadmap-month">Nov</div><div class="roadmap-month">Dec</div>
+          </div>
+          <!-- Today indicator -->
+          <div class="roadmap-today" style="left:calc(100% / 12 * 2.17)"><div class="roadmap-today-label">Today</div></div>
+          <!-- Gantt rows -->
+          <div class="roadmap-gantt-rows">
+            <div class="roadmap-gantt-row"><div class="roadmap-bar" style="left:0%;width:25%;background:var(--status-critical)"><span>Safety Audit Q1</span></div></div>
+            <div class="roadmap-gantt-row"><div class="roadmap-bar" style="left:8.33%;width:41.67%;background:oklch(62% 0.18 280)"><span>SCADA Upgrade Phase 2</span></div></div>
+            <div class="roadmap-gantt-row"><div class="roadmap-bar" style="left:16.67%;width:58.33%;background:var(--status-high)"><span>Infrastructure Modernization</span></div></div>
+            <div class="roadmap-gantt-row"><div class="roadmap-bar" style="left:25%;width:33.33%;background:var(--accent)"><span>Q2 Field Operations</span></div></div>
+            <div class="roadmap-gantt-row"><div class="roadmap-bar" style="left:16.67%;width:25%;background:var(--status-low)"><span>Procurement</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= REPORTS VIEW ======= -->
+    <div id="view-reports" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Reports</h1>
+        </div>
+        <div class="view-actions">
+          <select class="meta-select" style="width:auto;height:30px;font-size:12px">
+            <option>Campaign 4 — Mar 1–15</option>
+            <option>Campaign 3 — Feb 15–28</option>
+            <option>Campaign 2 — Feb 1–14</option>
+          </select>
+          <button class="btn btn-ghost btn-sm">Export</button>
+        </div>
+      </div>
+
+      <div class="report-tabs">
+        <button class="report-tab active" data-report-tab="burndown">Burndown</button>
+        <button class="report-tab" data-report-tab="velocity">Velocity</button>
+        <button class="report-tab" data-report-tab="cfd">Cumulative Flow</button>
+        <button class="report-tab" data-report-tab="summary">Campaign Summary</button>
+      </div>
+
+      <!-- Burndown -->
+      <div class="report-panel" id="report-panel-burndown">
+        <div class="report-panel-hdr">
+          <div class="report-panel-title">Burndown Chart — Campaign 4</div>
+          <div class="report-panel-sub">Ideal vs. actual remaining man-hours</div>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet" style="width:100%;max-height:280px">
+            <line x1="55" y1="20" x2="55" y2="240" stroke="var(--border-subtle)" stroke-width="1"/>
+            <line x1="55" y1="240" x2="740" y2="240" stroke="var(--border-subtle)" stroke-width="1"/>
+            <line x1="55" y1="60" x2="740" y2="60" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="55" y1="100" x2="740" y2="100" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="55" y1="140" x2="740" y2="140" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="55" y1="180" x2="740" y2="180" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <text x="48" y="63" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">40</text>
+            <text x="48" y="103" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">30</text>
+            <text x="48" y="143" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">20</text>
+            <text x="48" y="183" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">10</text>
+            <text x="48" y="243" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">0</text>
+            <text x="55"  y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 1</text>
+            <text x="145" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 4</text>
+            <text x="235" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 7</text>
+            <text x="325" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 10</text>
+            <text x="415" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 13</text>
+            <text x="505" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 15</text>
+            <!-- Ideal -->
+            <path d="M55,60 L505,240" stroke="var(--border-default)" stroke-width="1.5" stroke-dasharray="6,4" fill="none"/>
+            <!-- Actual (behind ideal) -->
+            <path d="M55,60 L100,80 L145,105 L190,115 L235,130 L280,142 L325,158 L370,170 L415,178" stroke="var(--accent)" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M55,60 L100,80 L145,105 L190,115 L235,130 L280,142 L325,158 L370,170 L415,178 L415,240 L55,240 Z" fill="var(--accent)" opacity="0.06"/>
+            <!-- Today dot -->
+            <circle cx="415" cy="178" r="4" fill="var(--accent)"/>
+            <!-- Legend -->
+            <line x1="560" y1="28" x2="590" y2="28" stroke="var(--border-default)" stroke-width="1.5" stroke-dasharray="6,4"/>
+            <text x="595" y="32" fill="var(--text-secondary)" font-size="11" font-family="monospace">Ideal</text>
+            <line x1="640" y1="28" x2="670" y2="28" stroke="var(--accent)" stroke-width="2.5"/>
+            <circle cx="655" cy="28" r="3" fill="var(--accent)"/>
+            <text x="675" y="32" fill="var(--text-secondary)" font-size="11" font-family="monospace">Actual</text>
+          </svg>
+        </div>
+        <div class="report-insights">
+          <div class="insight-card"><div class="insight-val" style="color:var(--status-critical)">Behind</div><div class="insight-lbl">Trend</div></div>
+          <div class="insight-card"><div class="insight-val">16</div><div class="insight-lbl">Pts remaining</div></div>
+          <div class="insight-card"><div class="insight-val">24</div><div class="insight-lbl">Pts burned</div></div>
+          <div class="insight-card"><div class="insight-val">4</div><div class="insight-lbl">Days left</div></div>
+        </div>
+      </div>
+
+      <!-- Velocity -->
+      <div class="report-panel hidden" id="report-panel-velocity">
+        <div class="report-panel-hdr">
+          <div class="report-panel-title">Velocity Chart</div>
+          <div class="report-panel-sub">Story points committed vs. completed per sprint</div>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet" style="width:100%;max-height:280px">
+            <line x1="60" y1="20" x2="60" y2="230" stroke="var(--border-subtle)" stroke-width="1"/>
+            <line x1="60" y1="230" x2="740" y2="230" stroke="var(--border-subtle)" stroke-width="1"/>
+            <line x1="60" y1="60" x2="740" y2="60" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="60" y1="100" x2="740" y2="100" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="60" y1="140" x2="740" y2="140" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <line x1="60" y1="190" x2="740" y2="190" stroke="var(--border-subtle)" stroke-width="0.5" stroke-dasharray="4,4"/>
+            <text x="52" y="63" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">40</text>
+            <text x="52" y="103" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">30</text>
+            <text x="52" y="143" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">20</text>
+            <text x="52" y="193" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">10</text>
+            <text x="52" y="234" fill="var(--text-tertiary)" font-size="10" text-anchor="end" font-family="monospace">0</text>
+            <!-- Campaign 1 bars -->
+            <rect x="100" y="140" width="45" height="90" fill="var(--border-default)" rx="2"/>
+            <rect x="148" y="118" width="45" height="112" fill="var(--accent)" rx="2" opacity="0.75"/>
+            <!-- Campaign 2 bars -->
+            <rect x="260" y="108" width="45" height="122" fill="var(--border-default)" rx="2"/>
+            <rect x="308" y="95" width="45" height="135" fill="var(--accent)" rx="2" opacity="0.75"/>
+            <!-- Campaign 3 bars -->
+            <rect x="420" y="90" width="45" height="140" fill="var(--border-default)" rx="2"/>
+            <rect x="468" y="82" width="45" height="148" fill="var(--accent)" rx="2" opacity="0.75"/>
+            <!-- Campaign 4 bars -->
+            <rect x="580" y="60" width="45" height="170" fill="var(--border-default)" rx="2"/>
+            <rect x="628" y="128" width="45" height="102" fill="var(--accent)" rx="2" opacity="0.4"/>
+            <!-- X labels -->
+            <text x="148" y="248" fill="var(--text-tertiary)" font-size="10" text-anchor="middle" font-family="monospace">Campaign 1</text>
+            <text x="308" y="248" fill="var(--text-tertiary)" font-size="10" text-anchor="middle" font-family="monospace">Campaign 2</text>
+            <text x="468" y="248" fill="var(--text-tertiary)" font-size="10" text-anchor="middle" font-family="monospace">Campaign 3</text>
+            <text x="628" y="248" fill="var(--text-tertiary)" font-size="10" text-anchor="middle" font-family="monospace">Campaign 4</text>
+            <!-- Average line -->
+            <line x1="60" y1="110" x2="700" y2="110" stroke="var(--status-medium)" stroke-width="1.5" stroke-dasharray="6,3"/>
+            <text x="708" y="114" fill="var(--status-medium)" font-size="10" font-family="monospace">Avg 30</text>
+            <!-- Legend -->
+            <rect x="560" y="20" width="12" height="10" fill="var(--border-default)" rx="2"/>
+            <text x="576" y="29" fill="var(--text-secondary)" font-size="10" font-family="monospace">Committed</text>
+            <rect x="660" y="20" width="12" height="10" fill="var(--accent)" rx="2" opacity="0.75"/>
+            <text x="676" y="29" fill="var(--text-secondary)" font-size="10" font-family="monospace">Completed</text>
+          </svg>
+        </div>
+        <div class="report-insights">
+          <div class="insight-card"><div class="insight-val">30</div><div class="insight-lbl">Avg velocity</div></div>
+          <div class="insight-card"><div class="insight-val" style="color:var(--status-low)">+6%</div><div class="insight-lbl">vs. last sprint</div></div>
+          <div class="insight-card"><div class="insight-val">91%</div><div class="insight-lbl">Commitment rate</div></div>
+        </div>
+      </div>
+
+      <!-- CFD -->
+      <div class="report-panel hidden" id="report-panel-cfd">
+        <div class="report-panel-hdr">
+          <div class="report-panel-title">Cumulative Flow Diagram</div>
+          <div class="report-panel-sub">Issue distribution across statuses over time</div>
+        </div>
+        <div class="chart-wrap">
+          <svg viewBox="0 0 760 280" preserveAspectRatio="xMidYMid meet" style="width:100%;max-height:280px">
+            <line x1="55" y1="20" x2="55" y2="240" stroke="var(--border-subtle)" stroke-width="1"/>
+            <line x1="55" y1="240" x2="740" y2="240" stroke="var(--border-subtle)" stroke-width="1"/>
+            <path d="M55,240 L190,234 L325,222 L460,204 L595,186 L740,162 L740,240 Z" fill="var(--status-done)" opacity="0.3"/>
+            <path d="M55,234 L190,220 L325,204 L460,186 L595,168 L740,148 L740,162 L595,186 L460,204 L325,222 L190,234 Z" fill="var(--status-medium)" opacity="0.3"/>
+            <path d="M55,218 L190,200 L325,180 L460,162 L595,144 L740,125 L740,148 L595,168 L460,186 L325,204 L190,220 Z" fill="var(--accent)" opacity="0.3"/>
+            <path d="M55,196 L190,178 L325,160 L460,144 L595,128 L740,110 L740,125 L595,144 L460,162 L325,180 L190,200 Z" fill="var(--border-strong)" opacity="0.4"/>
+            <text x="55" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 1</text>
+            <text x="190" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 4</text>
+            <text x="325" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 8</text>
+            <text x="460" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 11</text>
+            <text x="595" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 13</text>
+            <text x="740" y="258" fill="var(--text-tertiary)" font-size="9" text-anchor="middle" font-family="monospace">Mar 15</text>
+            <rect x="540" y="18" width="10" height="8" fill="var(--border-strong)" opacity="0.6" rx="1"/>
+            <text x="554" y="26" fill="var(--text-secondary)" font-size="10" font-family="monospace">To Do</text>
+            <rect x="600" y="18" width="10" height="8" fill="var(--accent)" opacity="0.5" rx="1"/>
+            <text x="614" y="26" fill="var(--text-secondary)" font-size="10" font-family="monospace">In Progress</text>
+            <rect x="690" y="18" width="10" height="8" fill="var(--status-medium)" opacity="0.5" rx="1"/>
+            <text x="704" y="26" fill="var(--text-secondary)" font-size="10" font-family="monospace">Review</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Sprint Summary -->
+      <div class="report-panel hidden" id="report-panel-summary">
+        <div class="report-panel-hdr">
+          <div class="report-panel-title">Campaign Summary — Campaign 4</div>
+        </div>
+        <div class="sprint-summary-grid">
+          <div class="summary-stat"><div class="summary-stat-val">40</div><div class="summary-stat-lbl">Total Man-Hours</div></div>
+          <div class="summary-stat"><div class="summary-stat-val">24</div><div class="summary-stat-lbl">Hours Completed</div></div>
+          <div class="summary-stat"><div class="summary-stat-val">8</div><div class="summary-stat-lbl">Issues Tracked</div></div>
+          <div class="summary-stat"><div class="summary-stat-val">5</div><div class="summary-stat-lbl">Issues Closed</div></div>
+          <div class="summary-stat"><div class="summary-stat-val">3</div><div class="summary-stat-lbl">In Progress</div></div>
+          <div class="summary-stat"><div class="summary-stat-val" style="color:var(--status-medium)">+4</div><div class="summary-stat-lbl">Scope Changes</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= CALENDAR VIEW ======= -->
+    <div id="view-calendar" class="view">
+      <div class="view-header">
+        <div>
+          <div class="view-eyebrow">Operations</div>
+          <h1 class="view-title">Calendar</h1>
+        </div>
+        <div class="view-actions">
+          <div class="cal-nav-row">
+            <button class="btn btn-ghost btn-sm">←</button>
+            <span class="cal-month-title">March 2026</span>
+            <button class="btn btn-ghost btn-sm">→</button>
+          </div>
+          <div class="filter-row">
+            <button class="filter-chip active">Month</button>
+            <button class="filter-chip">Week</button>
+          </div>
+          <button class="btn btn-ghost btn-sm">Today</button>
+        </div>
+      </div>
+      <div class="cal-grid">
+        <div class="cal-day-hdr">Sun</div><div class="cal-day-hdr">Mon</div><div class="cal-day-hdr">Tue</div>
+        <div class="cal-day-hdr">Wed</div><div class="cal-day-hdr">Thu</div><div class="cal-day-hdr">Fri</div><div class="cal-day-hdr">Sat</div>
+        <!-- Week 1 -->
+        <div class="cal-cell cal-today"><div class="cal-date-num">1</div><div class="cal-event-chip" style="background:var(--status-critical)">Safety Inspection Review</div><div class="cal-event-chip" style="background:var(--accent)">Campaign 4 Start</div></div>
+        <div class="cal-cell"><div class="cal-date-num">2</div><div class="cal-event-chip" style="background:oklch(62% 0.18 280)">SCADA Documentation</div></div>
+        <div class="cal-cell"><div class="cal-date-num">3</div></div>
+        <div class="cal-cell"><div class="cal-date-num">4</div><div class="cal-event-chip" style="background:var(--status-high)">Pipeline Assessment</div></div>
+        <div class="cal-cell"><div class="cal-date-num">5</div><div class="cal-event-chip" style="background:var(--status-medium)">Production Analysis</div><div class="cal-event-more">+2 more</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">6</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">7</div></div>
+        <!-- Week 2 -->
+        <div class="cal-cell"><div class="cal-date-num">8</div></div>
+        <div class="cal-cell"><div class="cal-date-num">9</div><div class="cal-event-chip" style="background:var(--status-critical)">HSE Audit Meeting</div></div>
+        <div class="cal-cell"><div class="cal-date-num">10</div><div class="cal-event-chip" style="background:var(--status-high)">Pipeline Report Due</div></div>
+        <div class="cal-cell"><div class="cal-date-num">11</div><div class="cal-event-chip" style="background:var(--accent)">Campaign Review</div></div>
+        <div class="cal-cell"><div class="cal-date-num">12</div><div class="cal-event-chip" style="background:var(--status-critical)">Safety Reports Due</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">13</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">14</div></div>
+        <!-- Week 3 -->
+        <div class="cal-cell"><div class="cal-date-num">15</div><div class="cal-event-chip" style="background:var(--status-high)">SCADA Due</div><div class="cal-event-chip" style="background:var(--accent)">Campaign 4 End</div></div>
+        <div class="cal-cell"><div class="cal-date-num">16</div><div class="cal-event-chip" style="background:var(--accent)">Campaign 5 Start</div></div>
+        <div class="cal-cell"><div class="cal-date-num">17</div></div>
+        <div class="cal-cell"><div class="cal-date-num">18</div><div class="cal-event-chip" style="background:var(--status-medium)">Maintenance Schedule</div></div>
+        <div class="cal-cell"><div class="cal-date-num">19</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">20</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">21</div></div>
+        <!-- Week 4 -->
+        <div class="cal-cell"><div class="cal-date-num">22</div></div>
+        <div class="cal-cell"><div class="cal-date-num">23</div></div>
+        <div class="cal-cell"><div class="cal-date-num">24</div></div>
+        <div class="cal-cell"><div class="cal-date-num">25</div></div>
+        <div class="cal-cell"><div class="cal-date-num">26</div><div class="cal-event-chip" style="background:var(--status-low)">Onboarding Sync</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">27</div></div>
+        <div class="cal-cell cal-weekend"><div class="cal-date-num">28</div></div>
+        <!-- Week 5 -->
+        <div class="cal-cell"><div class="cal-date-num">29</div></div>
+        <div class="cal-cell"><div class="cal-date-num">30</div></div>
+        <div class="cal-cell"><div class="cal-date-num">31</div><div class="cal-event-chip" style="background:var(--accent)">Campaign 5 End</div></div>
+        <div class="cal-cell cal-dim"><div class="cal-date-num">1</div></div>
+        <div class="cal-cell cal-dim"><div class="cal-date-num">2</div></div>
+        <div class="cal-cell cal-dim cal-weekend"><div class="cal-date-num">3</div></div>
+        <div class="cal-cell cal-dim cal-weekend"><div class="cal-date-num">4</div></div>
+      </div>
+    </div>
+
+  </main>
+
+</div>
+<!-- end app-shell -->
+
+<!-- ============================================================
+  TASK DETAIL MODAL
+============================================================ -->
+<div id="task-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+  <div class="modal task-modal">
+    <div class="modal-header">
+      <div class="modal-header-left">
+        <span class="task-id-badge" data-wo-id="WO-1047">AFW-078</span>
+        <span class="task-id-badge" style="display:none" id="modal-wo-ref">WO-1047</span>
+        <div class="task-modal-breadcrumb">Upstream Operations / Q1 2026</div>
+      </div>
+      <div class="modal-header-right">
+        <button class="modal-action-btn">Copy link</button>
+        <button class="modal-action-btn">Open full page</button>
+        <button class="modal-close" id="task-modal-close" aria-label="Close">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-body">
+      <div class="modal-main">
+        <!-- Issue type selector -->
+        <div class="issue-type-row">
+          <button class="itype-btn itype-btn-active" data-type="task">
+            <div class="itype itype-task"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>Work Order
+          </button>
+          <button class="itype-btn" data-type="story">
+            <div class="itype itype-story"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>Inspection
+          </button>
+          <button class="itype-btn" data-type="bug">
+            <div class="itype itype-bug"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 3v3.5M6 8.5v.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>NCR
+          </button>
+          <button class="itype-btn" data-type="epic">
+            <div class="itype itype-epic"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 2.5l1.8 3.5H4.2L6 2.5zM6 9.5L4.2 6h3.6L6 9.5z" fill="white"/></svg></div>Work Package
+          </button>
+        </div>
+        <h2 class="task-modal-title" contenteditable="true" spellcheck="false">Review Q1 safety inspection reports — Ghawar field</h2>
+
+        <div class="task-modal-desc">
+          <p>Compile and review all safety inspection reports submitted by field supervisors for the Ghawar oil field operations during Q1 2026. Identify critical findings, create action items for immediate remediation, and prepare executive summary for HSE Manager review.</p>
+          <p>Cross-reference against the 2025 baseline inspection data to identify trending issues.</p>
+        </div>
+
+        <!-- Checklist -->
+        <div class="task-checklist">
+          <div class="checklist-header">
+            <span class="checklist-title">Checklist</span>
+            <div class="checklist-progress-text">2 / 5</div>
+          </div>
+          <div class="checklist-progress-bar">
+            <div class="checklist-progress-fill" style="width: 40%"></div>
+          </div>
+          <div class="checklist-items">
+            <label class="checklist-item">
+              <input type="checkbox" checked> <span class="checked-text">Collect all submitted field reports from SharePoint</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox" checked> <span class="checked-text">Cross-reference with 2025 baseline data</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox"> <span>Categorize findings by severity (L1–L4)</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox"> <span>Create action items in AramcoFlow for critical findings</span>
+            </label>
+            <label class="checklist-item">
+              <input type="checkbox"> <span>Prepare executive summary for HSE Manager</span>
+            </label>
+          </div>
+          <button class="checklist-add-btn">+ Add item</button>
+        </div>
+
+        <!-- Sub-tasks -->
+        <div class="task-subtasks">
+          <div class="subtasks-hdr">
+            <span class="subtasks-title">Sub-tasks</span>
+            <button class="btn btn-ghost btn-xs">+ Add</button>
+          </div>
+          <div class="subtask-list">
+            <div class="subtask-item">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="subtask-id">AFW-078-1</span>
+              <span class="subtask-title">Collect all submitted field reports from SharePoint</span>
+              <span class="issue-chip chip-done">Done</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+            <div class="subtask-item">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="subtask-id">AFW-078-2</span>
+              <span class="subtask-title">Cross-reference with 2025 baseline data</span>
+              <span class="issue-chip chip-done">Done</span>
+              <span class="avatar avatar-xs" style="background:oklch(55% 0.18 195)">FA</span>
+            </div>
+            <div class="subtask-item">
+              <div class="itype itype-task"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3.5 6l2 2 3-3" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="subtask-id">AFW-078-3</span>
+              <span class="subtask-title">Categorize findings by severity L1–L4</span>
+              <span class="issue-chip chip-inprogress">In Progress</span>
+              <span class="avatar avatar-xs" style="background:oklch(58% 0.14 150)">SM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Issue Links -->
+        <div class="task-links">
+          <div class="links-hdr">
+            <span class="links-title">Issue Links</span>
+            <button class="btn btn-ghost btn-xs">+ Link Issue</button>
+          </div>
+          <div class="link-group">
+            <div class="link-group-rel">is blocked by</div>
+            <div class="link-item">
+              <div class="itype itype-bug"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M6 3v3.5M6 8.5v.5" stroke="white" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <span class="link-id">AFW-075</span>
+              <span class="link-title">SCADA system audit — pre-upgrade validation</span>
+              <span class="issue-chip chip-review">In Review</span>
+            </div>
+          </div>
+          <div class="link-group">
+            <div class="link-group-rel">relates to</div>
+            <div class="link-item">
+              <div class="itype itype-story"><svg width="10" height="10" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="10" height="10" rx="2" fill="currentColor"/><path d="M3 4h6M3 6h6M3 8h4" stroke="white" stroke-width="1.1" stroke-linecap="round"/></svg></div>
+              <span class="link-id">AFW-052</span>
+              <span class="link-title">Annual HSE compliance framework review</span>
+              <span class="issue-chip chip-done">Done</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="task-comments">
+          <div class="comments-title">Comments</div>
+          <div class="comment-list">
+            <div class="comment">
+              <span class="avatar avatar-sm" style="background: oklch(58% 0.14 150)">SM</span>
+              <div class="comment-body">
+                <div class="comment-header">
+                  <strong>Sami Al-Mukhtar</strong>
+                  <span class="comment-time">2 days ago</span>
+                </div>
+                <div class="comment-text">I've flagged 3 critical findings from the Abqaiq sub-station reports. These need to be escalated to Level 1 immediately. Sharing the raw data file via the attachments below.</div>
+              </div>
+            </div>
+            <div class="comment">
+              <span class="avatar avatar-sm" style="background: oklch(55% 0.18 195)">FA</span>
+              <div class="comment-body">
+                <div class="comment-header">
+                  <strong>Feras Al-Amoudi</strong>
+                  <span class="comment-time">1 day ago</span>
+                </div>
+                <div class="comment-text">Acknowledged. I'll loop in the Emergency Response team for the L1 items. Can you send the raw file to @Nora as well? She's leading the executive summary.</div>
+              </div>
+            </div>
+          </div>
+          <div class="comment-input-row">
+            <span class="avatar avatar-sm" style="background: oklch(55% 0.18 195)">FA</span>
+            <div class="comment-input-wrap">
+              <textarea class="comment-input" placeholder="Add a comment... (@ to mention)"></textarea>
+              <div class="comment-input-actions">
+                <button class="btn btn-primary btn-xs">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Metadata -->
+      <div class="modal-sidebar">
+        <div class="meta-section">
+          <div class="meta-label">Status</div>
+          <div class="meta-value">
+            <select class="meta-select">
+              <option>Backlog</option>
+              <option selected>In Progress</option>
+              <option>In Review</option>
+              <option>Done</option>
+            </select>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Priority</div>
+          <div class="meta-value">
+            <select class="meta-select meta-priority-critical">
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option selected>Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Assignees</div>
+          <div class="meta-value">
+            <div class="assignee-list">
+              <span class="avatar avatar-sm" style="background: oklch(55% 0.18 195)" title="Feras Al-Amoudi">FA</span>
+              <button class="assignee-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Due Date</div>
+          <div class="meta-value">
+            <input type="date" class="meta-input" value="2026-03-12">
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Team</div>
+          <div class="meta-value">
+            <span class="meta-tag">HSE Compliance</span>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Tags</div>
+          <div class="meta-value">
+            <div class="tag-list">
+              <span class="tag">HSE</span>
+              <span class="tag">Urgent</span>
+              <span class="tag">Q1</span>
+              <button class="tag-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Man-Hrs Est.</div>
+          <div class="meta-value">
+            <input type="number" class="meta-input" value="3" min="0" style="width:64px">
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Campaign</div>
+          <div class="meta-value">
+            <select class="meta-select">
+              <option selected>Campaign 4 — Mar 1–15</option>
+              <option>Campaign 5 — Mar 16–31</option>
+              <option>Unscheduled</option>
+            </select>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Time Tracking</div>
+          <div class="meta-value">
+            <div class="time-bar"><div class="time-bar-fill" style="width:40%"></div></div>
+            <div class="time-bar-info"><span>4h logged</span><span>6h remaining</span></div>
+            <div class="time-inputs">
+              <div class="time-input-row"><span>Estimate</span><input type="text" class="meta-input" value="10h" style="width:52px"></div>
+              <div class="time-input-row"><span>Logged</span><input type="text" class="meta-input" value="4h" style="width:52px"></div>
+            </div>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Facility / Asset</div>
+          <div class="meta-value">
+            <div class="tag-list">
+              <span class="tag">HSE Systems</span>
+              <button class="tag-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Target Shutdown</div>
+          <div class="meta-value">
+            <select class="meta-select">
+              <option selected>Q1 2026 Turnaround</option>
+              <option>Q2 2026 Turnaround</option>
+              <option>Unscheduled</option>
+            </select>
+          </div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Watchers</div>
+          <div class="meta-value">
+            <div class="assignee-list">
+              <span class="avatar avatar-sm" style="background:oklch(58% 0.14 150)" title="Sami Al-Mukhtar">SM</span>
+              <span class="avatar avatar-sm" style="background:oklch(65% 0.18 50)" title="Nora Al-Zahrani">NA</span>
+              <button class="assignee-add">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="meta-divider"></div>
+        <div class="meta-section">
+          <div class="meta-label">Task ID</div>
+          <div class="meta-value"><code class="mono-sm">AFW-078</code></div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Created</div>
+          <div class="meta-value">Feb 28, 2026</div>
+        </div>
+        <div class="meta-section">
+          <div class="meta-label">Reporter</div>
+          <div class="meta-value">
+            <div class="reporter-cell">
+              <span class="avatar avatar-xs" style="background: oklch(55% 0.18 195)">FA</span>
+              <span>Feras Al-Amoudi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  COMMAND PALETTE
+============================================================ -->
+<div id="command-palette" class="palette-overlay hidden" role="dialog" aria-modal="true">
+  <div class="palette">
+    <div class="palette-input-row">
+      <svg class="palette-search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M11 11l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <input type="text" id="palette-input" class="palette-input" placeholder="Search tasks, pages, users...">
+      <kbd class="palette-esc">ESC</kbd>
+    </div>
+    <div class="palette-results" id="palette-results">
+
+      <div class="palette-group">
+        <div class="palette-group-label">NAVIGATE</div>
+        <button class="palette-item active" data-action="goto-dashboard">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="2" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="2" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="2" y="8.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8.5" y="8.5" width="4.5" height="4.5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+          Dashboard
+          <kbd class="palette-shortcut">G D</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-kanban">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="3" width="3" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="6" y="3" width="3" height="6" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="10" y="3" width="3" height="4" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+          Kanban Board
+          <kbd class="palette-shortcut">G K</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-wiki">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="1" width="11" height="13" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5 5h5M5 7.5h5M5 10h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Wiki
+          <kbd class="palette-shortcut">G W</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-admin">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M7.5 1v1.5M7.5 12.5V14M1 7.5h1.5M12.5 7.5H14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Admin Panel
+          <kbd class="palette-shortcut">G A</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-backlog">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 4h11M2 7.5h8M2 11h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Backlog
+          <kbd class="palette-shortcut">G B</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-sprints">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 7.5a5.5 5.5 0 1 1 11 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M7.5 2V4M13 7.5h-2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Campaigns
+          <kbd class="palette-shortcut">G S</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-roadmap">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="4" width="5" height="2.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/><rect x="5" y="8.5" width="8" height="2.5" rx="0.5" stroke="currentColor" stroke-width="1.2"/></svg>
+          Roadmap
+          <kbd class="palette-shortcut">G R</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-reports">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M2 12L5.5 7l3 3L12 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Reports
+          <kbd class="palette-shortcut">G P</kbd>
+        </button>
+        <button class="palette-item" data-action="goto-calendar">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="2" y="3" width="11" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5 2v2M10 2v2M2 6.5h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Calendar
+          <kbd class="palette-shortcut">G L</kbd>
+        </button>
+      </div>
+
+      <div class="palette-group">
+        <div class="palette-group-label">RECENT TASKS</div>
+        <button class="palette-item" data-action="open-task" data-task="AFW-078">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7.5l2.5 2.5L11 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Q1 Safety Inspection Reports — Ghawar</span>
+          <span class="palette-meta">AFW-078 · In Progress</span>
+        </button>
+        <button class="palette-item" data-action="open-task" data-task="AFW-081">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><rect x="1" y="1" width="13" height="13" rx="2" stroke="currentColor" stroke-width="1.2"/><path d="M4 7.5l2.5 2.5L11 5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>SCADA Integration Documentation Update</span>
+          <span class="palette-meta">AFW-081 · In Progress</span>
+        </button>
+      </div>
+
+      <div class="palette-group">
+        <div class="palette-group-label">ACTIONS</div>
+        <button class="palette-item" data-action="new-task">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          New Task
+          <kbd class="palette-shortcut">C</kbd>
+        </button>
+        <button class="palette-item" data-action="new-wiki">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M7.5 1v13M1 7.5h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          New Wiki Page
+          <kbd class="palette-shortcut">W</kbd>
+        </button>
+        <button class="palette-item" data-action="toggle-theme">
+          <svg class="palette-item-icon" width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M12.5 9A6 6 0 0 1 6 2.5a6.5 6.5 0 1 0 6.5 6.5z" stroke="currentColor" stroke-width="1.2"/></svg>
+          Toggle Dark / Light Mode
+          <kbd class="palette-shortcut">T</kbd>
+        </button>
+      </div>
+
+    </div>
+    <div class="palette-footer">
+      <span><kbd>↑↓</kbd> Navigate</span>
+      <span><kbd>↵</kbd> Select</span>
+      <span><kbd>ESC</kbd> Close</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+  NOTIFICATION PANEL
+============================================================ -->
+<div id="notif-panel" class="notif-panel hidden">
+  <div class="notif-header">
+    <span class="notif-title">Notifications</span>
+    <button class="btn btn-ghost btn-xs" id="mark-all-read">Mark all read</button>
+  </div>
+  <div class="notif-list">
+    <div class="notif-item unread" data-notif="1">
+      <div class="notif-avatar-wrap">
+        <span class="avatar avatar-sm" style="background: oklch(58% 0.14 150)">SM</span>
+        <span class="notif-type-badge" style="background: var(--status-critical)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="white"><path d="M4 1v3M4 5.5v.5" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>Sami Al-Mukhtar</strong> flagged 3 critical findings on <span class="notif-link">AFW-078</span></div>
+        <div class="notif-time">2 min ago</div>
+      </div>
+      <div class="unread-dot"></div>
+    </div>
+    <div class="notif-item unread" data-notif="2">
+      <div class="notif-avatar-wrap">
+        <span class="avatar avatar-sm" style="background: oklch(62% 0.18 280)">KM</span>
+        <span class="notif-type-badge" style="background: var(--accent)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="white"><path d="M1 4h6M4 1v6" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>Khalid Mansour</strong> assigned you to <span class="notif-link">SCADA Upgrade Phase 2</span></div>
+        <div class="notif-time">18 min ago</div>
+      </div>
+      <div class="unread-dot"></div>
+    </div>
+    <div class="notif-item unread" data-notif="3">
+      <div class="notif-avatar-wrap">
+        <span class="avatar avatar-sm" style="background: oklch(65% 0.18 50)">NA</span>
+        <span class="notif-type-badge" style="background: oklch(65% 0.12 160)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="white"><path d="M1 4h6" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>Nora Al-Zahrani</strong> mentioned you in <span class="notif-link">Emergency Response Protocol v3</span></div>
+        <div class="notif-time">1 hr ago</div>
+      </div>
+      <div class="unread-dot"></div>
+    </div>
+    <div class="notif-item" data-notif="4">
+      <div class="notif-avatar-wrap">
+        <span class="avatar avatar-sm" style="background: oklch(55% 0.12 220)">SY</span>
+        <span class="notif-type-badge" style="background: var(--status-done)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="white"><path d="M1.5 4l2 2 3-3" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>System</strong> completed scheduled backup — all data secure</div>
+        <div class="notif-time">3 hr ago</div>
+      </div>
+    </div>
+    <div class="notif-item" data-notif="5">
+      <div class="notif-avatar-wrap">
+        <span class="avatar avatar-sm" style="background: oklch(58% 0.14 150)">SM</span>
+        <span class="notif-type-badge" style="background: var(--status-medium)">
+          <svg width="8" height="8" viewBox="0 0 8 8" fill="white"><path d="M1 4h6M4 1v6" stroke="white" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </span>
+      </div>
+      <div class="notif-body">
+        <div class="notif-text"><strong>Sami Al-Mukhtar</strong> commented on <span class="notif-link">HSE Q1 Audit</span></div>
+        <div class="notif-time">Yesterday</div>
+      </div>
+    </div>
+  </div>
+  <div class="notif-footer">
+    <button class="btn btn-ghost btn-sm" style="width: 100%">View all notifications</button>
+  </div>
+</div>
+
+<!-- ============================================================
+  TOAST CONTAINER
+============================================================ -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="js/app.js"></script>
+<script src="js/feature-admin.js"></script>
+<script src="js/feature-health-scores.js"></script>
+<script src="js/feature-ai-assistant.js"></script>
+<script src="js/feature-activity-feed.js"></script>
+<script src="js/feature-predictions.js"></script>
+<script src="js/feature-dependencies.js"></script>
+<script src="js/feature-leave-calendar.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+/* ============================================================
+   ARAMCOFLOW — SUPPLEMENTAL CSS
+   Missing classes added to support index.html
+   ============================================================ */
+
+/* === BREADCRUMB === */
+.bc-link { color: var(--text-secondary); cursor: pointer; transition: color var(--dur-fast); }
+.bc-link:hover { color: var(--text-primary); }
+.bc-sep { color: var(--text-tertiary); margin: 0 4px; font-size: 12px; }
+
+/* === SPOTLIGHT CARDS === */
+.spotlight-card { position: relative; overflow: hidden; }
+.spotlight-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(
+    400px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    oklch(65% 0.18 195 / 0.06),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 300ms;
+  pointer-events: none;
+  border-radius: inherit;
+  z-index: 0;
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+/* === TOAST ICON === */
+.toast-icon { flex-shrink: 0; display: flex; align-items: center; }
+.toast.success .toast-icon { color: var(--status-low); }
+.toast.error   .toast-icon { color: var(--status-critical); }
+.toast.info    .toast-icon { color: var(--accent); }
+.toast.warning .toast-icon { color: var(--status-medium); }
+.toast.warning { border-left: 3px solid var(--status-medium); }
+
+/* === WIKI CALLOUT === */
+.wiki-callout {
+  display: flex;
+  gap: var(--s4);
+  padding: var(--s4) var(--s5);
+  border-radius: var(--r-md);
+  margin-bottom: var(--s6);
+  border: 1px solid;
+}
+.wiki-callout-warning {
+  background: oklch(68% 0.18 45 / 0.08);
+  border-color: oklch(68% 0.18 45 / 0.3);
+}
+.wiki-callout-info {
+  background: var(--accent-muted);
+  border-color: oklch(65% 0.18 195 / 0.3);
+}
+.callout-icon { flex-shrink: 0; color: var(--status-high); margin-top: 2px; }
+.callout-title { font: 600 13px/1.4 var(--font-display); margin-bottom: 3px; }
+.callout-text  { font: 400 13px/1.6 var(--font-body); color: var(--text-secondary); }
+
+/* === WIKI CONTACTS === */
+.wiki-contacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--s4);
+  margin-top: var(--s4);
+}
+.wiki-contact-card {
+  padding: var(--s4);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+}
+.wiki-contact-role {
+  font: 400 11px/1 var(--font-mono);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.wiki-contact-name { font: 600 13px/1.4 var(--font-display); margin-bottom: 4px; }
+.wiki-contact-phone { font: 400 12px/1 var(--font-mono); color: var(--accent); }
+
+/* === WIKI MISC === */
+.wiki-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  font: 600 11px/1.4 var(--font-mono);
+}
+.wiki-version-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  background: var(--accent-muted);
+  color: var(--accent);
+  border-radius: var(--r-sm);
+  font: 500 11px/1.6 var(--font-mono);
+}
+.wiki-meta-sep { color: var(--text-tertiary); margin: 0 4px; }
+.wiki-eyebrow {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--text-tertiary);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: var(--s3);
+  display: block;
+}
+.wiki-doc-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: var(--s8);
+  flex-wrap: wrap;
+}
+
+/* === NOTIFICATIONS — supplemental === */
+.notif-avatar-wrap { position: relative; flex-shrink: 0; }
+.notif-type-badge {
+  position: absolute;
+  bottom: -2px; right: -2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg-elevated);
+}
+.notif-body { flex: 1; min-width: 0; }
+.notif-text { font: 400 13px/1.5 var(--font-body); color: var(--text-secondary); }
+.notif-text strong { color: var(--text-primary); font-weight: 500; }
+.notif-link { color: var(--accent); font-weight: 500; }
+.notif-time { font: 400 11px/1 var(--font-mono); color: var(--text-tertiary); margin-top: 4px; }
+.unread-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0; align-self: center;
+}
+
+/* === FILTER ROW === */
+.filter-row { display: flex; align-items: center; gap: var(--s2); }
+
+/* === VIEW HEADER === */
+.view-eyebrow {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-bottom: var(--s2);
+}
+.view-actions { display: flex; align-items: center; gap: var(--s3); }
+
+/* === PALETTE ANIMATIONS === */
+.palette-overlay { transition: opacity 150ms ease; }
+.palette-overlay.active { animation: palette-fade-in 150ms ease both; }
+@keyframes palette-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* === MODAL ANIMATION === */
+.modal-overlay.active { animation: modal-fade-in 200ms ease both; }
+@keyframes modal-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* === CHECKLIST EDITABLE === */
+.checklist-editable { min-width: 40px; }
+.checklist-editable:empty::before { content: attr(placeholder); color: var(--text-tertiary); }
+.checklist-editable:focus { outline: none; border-bottom: 1px solid var(--accent); }
+
+/* === BUTTONS === */
+.btn-xs { padding: 3px 8px !important; font-size: 11px !important; }
+.login-submit { width: 100%; justify-content: center; }
+
+/* === DATA TABLE MISC === */
+.mono-sm { font: 400 12px/1 var(--font-mono); color: var(--text-secondary); }
+.reporter-cell { display: flex; align-items: center; gap: var(--s2); font-size: 12px; color: var(--text-secondary); }
+
+/* === ASSIGNEE === */
+.assignee-list { display: flex; align-items: center; gap: var(--s2); }
+.assignee-add {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1px dashed var(--border-default);
+  background: none; color: var(--text-tertiary);
+  font-size: 16px; cursor: pointer; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+.assignee-add:hover { border-color: var(--accent); color: var(--accent); }
+
+/* === TAGS === */
+.tag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag-add {
+  font-size: 12px; color: var(--text-tertiary);
+  background: none; border: 1px dashed var(--border-default);
+  border-radius: var(--r-sm); padding: 1px 6px; cursor: pointer;
+  transition: color var(--dur-fast), border-color var(--dur-fast);
+}
+.tag-add:hover { color: var(--accent); border-color: var(--accent); }
+
+/* === META INPUT === */
+.meta-input {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--r-sm);
+  padding: 4px 8px;
+  font: 400 12px/1.4 var(--font-body);
+  color: var(--text-primary);
+  transition: border-color var(--dur-fast);
+}
+.meta-input:focus { outline: none; border-color: var(--accent); }
+.meta-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--bg-hover);
+  border-radius: var(--r-sm);
+  font: 400 12px/1.6 var(--font-body);
+  color: var(--text-secondary);
+}
+.meta-divider { height: 1px; background: var(--border-subtle); margin: var(--s2) 0; }
+
+/* === COMMENT INPUT === */
+.comment-input-wrap { flex: 1; }
+.comment-input-actions { display: flex; justify-content: flex-end; margin-top: var(--s2); }
+
+/* === KANBAN MISC === */
+.col-add {
+  width: 22px; height: 22px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; line-height: 1;
+  color: var(--text-tertiary); background: none;
+  border: none; cursor: pointer; border-radius: var(--r-sm);
+  transition: color var(--dur-fast), background var(--dur-fast);
+}
+.col-add:hover { color: var(--text-primary); background: var(--bg-hover); }
+.card-due.done-date { color: var(--text-tertiary); text-decoration: line-through; }
+.checked-text { text-decoration: line-through; color: var(--text-tertiary); }
+
+/* === TEAM CARDS === */
+.team-card-header { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+.team-avatar {
+  width: 36px; height: 36px; border-radius: var(--r-sm);
+  display: flex; align-items: center; justify-content: center;
+  font: 600 13px/1 var(--font-mono); flex-shrink: 0;
+}
+.team-name { font: 600 13px/1.3 var(--font-display); color: var(--text-primary); }
+.team-meta { font: 400 11px/1 var(--font-body); color: var(--text-tertiary); margin-top: 2px; }
+.team-progress { display: flex; align-items: center; gap: var(--s3); }
+.progress-bar { flex: 1; height: 3px; background: var(--bg-active); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.6s var(--ease-out); }
+.progress-label { font: 400 11px/1 var(--font-mono); color: var(--text-tertiary); white-space: nowrap; }
+
+/* === ACTIVITY FEED === */
+.activity-link { color: var(--accent); font-weight: 500; cursor: pointer; }
+.activity-link:hover { text-decoration: underline; }
+
+/* === SIDEBAR USER === */
+.sidebar-user-name { font: 500 13px/1.3 var(--font-display); color: var(--text-primary); }
+.sidebar-user-role { font: 400 11px/1 var(--font-mono); color: var(--text-tertiary); }
