@@ -102,13 +102,16 @@
 .form-input::placeholder { color: var(--text-tertiary); }
 .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-muted); }
 .btn-primary {
-  width: 100%;
   padding: var(--s3) var(--s4);
   background: var(--accent);
   color: var(--accent-fg);
   border-radius: var(--r-md);
   font: 600 14px/1 var(--font-body);
   transition: background var(--dur-fast), transform var(--dur-fast);
+}
+/* Login form submit only — full width + spacing */
+.login-form .btn-primary {
+  width: 100%;
   margin-top: var(--s2);
 }
 .btn-primary:hover { background: var(--accent-dim); }
